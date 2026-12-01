@@ -175,10 +175,16 @@
       /* Quick Fact Sheet Matrix */
       .quick-fact-matrix {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(320px, 0.78fr) 1.4fr;
         gap: 20px;
         margin-bottom: 64px;
         align-items: stretch;
+      }
+
+      @media (max-width: 1080px) {
+        .quick-fact-matrix {
+          grid-template-columns: 1fr;
+        }
       }
 
       .matrix-card {
@@ -237,6 +243,501 @@
       .matrix-media-card:hover .matrix-media-hint {
         opacity: 1;
         background: rgba(18, 101, 245, 0.9);
+      }
+
+      /* STAR 三级可信溯源交互体验区 */
+      .star-demo-shell {
+        border-radius: 20px;
+        background: #f8fafc;
+        border: 1px solid #99f6e4;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        box-shadow: var(--shadow-soft);
+      }
+
+      .star-demo-topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .star-demo-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .star-demo-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: #08b6c4;
+        flex-shrink: 0;
+      }
+
+      .star-demo-ticket-wrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: #64748b;
+      }
+
+      .star-demo-ticket-badge {
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fcd34d;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .star-demo-grid {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 12px;
+        align-items: stretch;
+        flex: 1;
+      }
+
+      @media (max-width: 780px) {
+        .star-demo-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .star-demo-qa {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 10px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+
+      .star-demo-qa-top {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .star-demo-rag-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 11px;
+      }
+
+      .star-demo-conf-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #f0fdfa;
+        color: #0f766e;
+        border: 1px solid #99f6e4;
+        font-weight: 600;
+      }
+
+      .star-demo-score-mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        color: #94a3b8;
+        font-size: 10.5px;
+      }
+
+      .star-demo-question {
+        font-size: 11.5px;
+        color: #64748b;
+        background: #f8fafc;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        line-height: 1.5;
+      }
+
+      .star-demo-question strong {
+        color: #1e293b;
+      }
+
+      .star-demo-answer {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-size: 11.5px;
+        line-height: 1.55;
+        color: #334155;
+      }
+
+      .star-demo-conclusion {
+        padding: 10px;
+        border-radius: 10px;
+        background: rgba(240, 253, 250, 0.85);
+        border: 1px solid rgba(153, 246, 228, 0.85);
+      }
+
+      .star-demo-sec-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: #0f766e;
+        margin-bottom: 3px;
+      }
+
+      .star-demo-sec-label-dark {
+        font-size: 11px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 2px;
+      }
+
+      .star-demo-conclusion p {
+        margin: 0;
+        color: #0f172a;
+      }
+
+      .star-demo-subblock {
+        padding: 0 2px;
+      }
+
+      .star-demo-subblock p {
+        margin: 0;
+        color: #475569;
+        font-size: 11.5px;
+      }
+
+      .star-demo-cite-inline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 2px;
+        padding: 0 5px;
+        border-radius: 4px;
+        border: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 10.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        background: #ccfbf1;
+        color: #0f766e;
+      }
+
+      .star-demo-cite-inline.is-active,
+      .star-demo-cite-inline:hover {
+        background: #08b6c4;
+        color: #ffffff;
+      }
+
+      .star-demo-actions {
+        padding-top: 8px;
+        border-top: 1px solid #f1f5f9;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .star-demo-actions-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .star-demo-cite-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .star-demo-cite-pill {
+        padding: 3px 7px;
+        border-radius: 6px;
+        background: #f8fafc;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+        font-size: 10.5px;
+        cursor: pointer;
+        transition: all 0.18s ease;
+      }
+
+      .star-demo-cite-pill:hover {
+        background: #f0fdfa;
+        border-color: #99f6e4;
+        color: #0f766e;
+      }
+
+      .star-demo-icon-btns {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .star-demo-icon-btn {
+        padding: 4px 6px;
+        border-radius: 6px;
+        border: 0;
+        background: transparent;
+        color: #94a3b8;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        transition: all 0.18s ease;
+      }
+
+      .star-demo-icon-btn:hover {
+        background: #f1f5f9;
+        color: #334155;
+      }
+
+      .star-demo-fb-btn {
+        padding: 4px 8px;
+        border-radius: 6px;
+        background: #fffbeb;
+        color: #92400e;
+        border: 1px solid #fde68a;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.18s ease;
+      }
+
+      .star-demo-fb-btn:hover {
+        background: #fef3c7;
+      }
+
+      .star-demo-fb-card {
+        border-radius: 10px;
+        background: rgba(255, 251, 235, 0.9);
+        border: 1px solid #fde68a;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-size: 11px;
+      }
+
+      .star-demo-fb-card.hidden {
+        display: none;
+      }
+
+      .star-demo-fb-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .star-demo-fb-tag {
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        cursor: pointer;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #475569;
+      }
+
+      .star-demo-fb-tag.active {
+        background: #d97706;
+        border-color: #d97706;
+        color: #ffffff;
+        font-weight: 600;
+      }
+
+      .star-demo-fb-input-row {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .star-demo-fb-input {
+        flex: 1;
+        height: 30px;
+        padding: 0 8px;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        font-size: 11px;
+        color: #1e293b;
+        min-width: 0;
+      }
+
+      .star-demo-fb-submit {
+        height: 30px;
+        padding: 0 10px;
+        border-radius: 7px;
+        border: 0;
+        background: #08b6c4;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .star-demo-fb-submit:hover {
+        background: #0d9488;
+      }
+
+      .star-demo-drawer {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+
+      .star-demo-drawer-head {
+        height: 40px;
+        padding: 0 12px;
+        border-bottom: 1px solid #e2e8f0;
+        background: rgba(240, 253, 250, 0.75);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .star-demo-drawer-badge {
+        padding: 2px 6px;
+        border-radius: 5px;
+        background: #08b6c4;
+        color: #ffffff;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 10.5px;
+        font-weight: 700;
+      }
+
+      .star-demo-drawer-score {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 10px;
+        font-weight: 700;
+        color: #047857;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        padding: 2px 6px;
+        border-radius: 5px;
+      }
+
+      .star-demo-drawer-body {
+        flex: 1;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 11.5px;
+      }
+
+      .star-demo-doc-meta {
+        padding: 10px;
+        border-radius: 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .star-demo-doc-title {
+        font-weight: 700;
+        color: #0f172a;
+        font-size: 12px;
+      }
+
+      .star-demo-doc-ver {
+        display: inline-block;
+        align-self: flex-start;
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 10px;
+      }
+
+      .star-demo-doc-sec {
+        font-size: 10.5px;
+        color: #64748b;
+      }
+
+      .star-demo-doc-excerpt {
+        padding: 10px;
+        border-radius: 10px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        line-height: 1.55;
+        color: #64748b;
+        font-size: 11.5px;
+      }
+
+      .star-demo-doc-excerpt p {
+        margin: 0;
+      }
+
+      .cite-hl {
+        color: #0f172a !important;
+        font-weight: 600;
+        background: linear-gradient(180deg, rgba(8, 182, 196, 0) 48%, rgba(8, 182, 196, 0.24) 48%);
+        border-bottom: 1.5px solid #08b6c4;
+        padding: 1px 0;
+      }
+
+      .star-demo-drawer-foot {
+        padding: 8px 12px;
+        border-top: 1px solid #f1f5f9;
+        background: rgba(248, 250, 252, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 10.5px;
+        color: #64748b;
+      }
+
+      .star-demo-toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9999;
+        padding: 10px 16px;
+        border-radius: 999px;
+        background: #0f172a;
+        color: #ffffff;
+        font-size: 12.5px;
+        font-weight: 600;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.24);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .star-demo-toast.hidden {
+        display: none;
       }
 
       .eval-matrix-preview-card {
@@ -1840,11 +2341,105 @@
             </dl>
           </div>
 
-          <div class="matrix-media-card" title="点击查看产品界面高清大图" onclick="window.open('assets/project-star-ui.png')">
-            <img src="assets/project-star-ui.png" alt="STAR 智能知识助手与双向溯源工作台界面" />
-            <div class="matrix-media-hint">
-              <i data-lucide="zoom-in" style="width: 13px; height: 13px;"></i>
-              查看产品大图
+          <!-- 交互体验区：三级可信溯源与点踩工单回流 -->
+          <div class="star-demo-shell">
+            <div class="star-demo-topbar">
+              <div class="star-demo-title">
+                <span class="star-demo-dot"></span>
+                <span>交互体验区：点击行内 [1] / [2] 核验原文，或点击「纠错」测试工单回流</span>
+              </div>
+              <div class="star-demo-ticket-wrap">
+                <span>后台待治理工单：</span>
+                <span id="demoTicketBadge" class="star-demo-ticket-badge">2 待处理</span>
+              </div>
+            </div>
+
+            <div class="star-demo-grid">
+              <!-- 左侧：三段式结构化问答卡片 -->
+              <div class="star-demo-qa">
+                <div class="star-demo-qa-top">
+                  <div class="star-demo-rag-bar">
+                    <span class="star-demo-conf-pill">高置信度回答 · 已自动过滤 1 份 2024 废止文档</span>
+                    <span class="star-demo-score-mono">1.1s · Score 0.91</span>
+                  </div>
+
+                  <div class="star-demo-question">
+                    <strong>员工提问：</strong>下周去上海出差 3 天，一线城市酒店住宿报销上限是多少？超标了怎么办？
+                  </div>
+
+                  <div class="star-demo-answer">
+                    <div class="star-demo-conclusion">
+                      <div class="star-demo-sec-label">1. 核心结论</div>
+                      <p>
+                        上海属于国内一线城市，普通员工（P5–P8）住宿报销上限为 <strong>650 元/晚（含税）</strong>
+                        <button type="button" data-demo-cite="1" class="demo-cite-btn star-demo-cite-inline is-active">[1]</button>；
+                        如因展会/旺季满房超标，需行前发起<strong>超标特批</strong>，超标 20% 以内可由直属总监审批实报实销
+                        <button type="button" data-demo-cite="2" class="demo-cite-btn star-demo-cite-inline">[2]</button>。
+                      </p>
+                    </div>
+
+                    <div class="star-demo-subblock">
+                      <div class="star-demo-sec-label-dark">2. 政策明细</div>
+                      <p>• 一线（北上广深及港澳台）650 元/晚，新一线 500 元/晚；单晚超标 &gt; 20%（780 元）须加签 VP 及财务 BP；未审批超标部分个人承担。</p>
+                    </div>
+
+                    <div class="star-demo-subblock">
+                      <div class="star-demo-sec-label-dark">3. 行动建议</div>
+                      <p>通过「企微工作台 → 差旅申请」预订协议酒店免垫资；若需超标，请行前提交《差旅超标特批单》。</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="star-demo-actions">
+                  <div class="star-demo-actions-row">
+                    <div class="star-demo-cite-pills">
+                      <button type="button" data-demo-cite="1" class="demo-cite-btn star-demo-cite-pill">[1] 2026 国内差旅制度 v3.2</button>
+                      <button type="button" data-demo-cite="2" class="demo-cite-btn star-demo-cite-pill">[2] 旺季超标特批细则</button>
+                    </div>
+                    <div class="star-demo-icon-btns">
+                      <button id="demoCopyBtn" type="button" title="复制结构化结论" class="star-demo-icon-btn"><i data-lucide="copy" style="width: 13px; height: 13px;"></i></button>
+                      <button id="demoThumbUpBtn" type="button" title="回答有帮助" class="star-demo-icon-btn"><i data-lucide="thumbs-up" style="width: 13px; height: 13px;"></i></button>
+                      <button id="demoThumbDownBtn" type="button" class="star-demo-fb-btn">
+                        <i data-lucide="thumbs-down" style="width: 12px; height: 12px;"></i><span>纠错</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div id="demoFeedbackCard" class="star-demo-fb-card hidden">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                      <span style="font-weight: 700; color: #78350f;">选择问题标签（将自动生成后台治理工单）</span>
+                      <button id="demoCloseFbBtn" type="button" style="border: 0; background: transparent; color: #94a3b8; cursor: pointer;"><i data-lucide="x" style="width: 13px; height: 13px;"></i></button>
+                    </div>
+                    <div class="star-demo-fb-tags">
+                      <button type="button" data-fb-tag="制度版本已过期" class="fb-tag-btn star-demo-fb-tag active">制度版本已过期</button>
+                      <button type="button" data-fb-tag="引用原文段落不准确" class="fb-tag-btn star-demo-fb-tag">引用原文段落不准确</button>
+                      <button type="button" data-fb-tag="跨部门政策混淆" class="fb-tag-btn star-demo-fb-tag">跨部门政策混淆</button>
+                    </div>
+                    <div class="star-demo-fb-input-row">
+                      <input id="demoFbNote" type="text" placeholder="可选补充：如上海 P8 级标准已调整为 750 元..." class="star-demo-fb-input" />
+                      <button id="demoSubmitFbBtn" type="button" class="star-demo-fb-submit">提交至治理池</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 右侧：侧边原文高亮溯源核验 -->
+              <div class="star-demo-drawer">
+                <div class="star-demo-drawer-head">
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <span id="drawerCiteBadge" class="star-demo-drawer-badge">[1]</span>
+                    <span style="font-size: 11.5px; font-weight: 700; color: #0f172a;">侧边原文高亮溯源核验</span>
+                  </div>
+                  <span id="drawerScoreBadge" class="star-demo-drawer-score">Score 0.91</span>
+                </div>
+
+                <div id="drawerCiteBody" class="star-demo-drawer-body"></div>
+
+                <div class="star-demo-drawer-foot">
+                  <span>生效日期过滤已开启</span>
+                  <span style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: #08b6c4; font-weight: 600;">1s 快速核验 ✓</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -2507,6 +3102,108 @@
       if (window.lucide) {
         lucide.createIcons();
       }
+
+      // STAR 三级溯源与点踩工单交互演示
+      (function initStarInteractiveDemo() {
+        const DEMO_CITATIONS = {
+          1: {
+            badge: '[1]',
+            score: 'Score 0.91',
+            title: '2026 国内差旅费管理制度（现行版）',
+            version: 'v3.2 · 2026-01-01 生效',
+            section: '第三章 3.1 城市分级与住宿上限',
+            before: '第三章 住宿标准：员工因公出差应优先通过企业商旅平台预订协议酒店，系统自动匹配职级标准。',
+            highlight: '国内一线城市（北京、上海、广州、深圳及港澳台）普通员工 P5–P8 差旅住宿上限为 650 元/晚（含税）；新一线城市上限为 500 元/晚。',
+            after: '本条款自 2026 年 1 月 1 日起生效，原 2024 版标准（600 元/晚）已自动归档废止。'
+          },
+          2: {
+            badge: '[2]',
+            score: 'Score 0.88',
+            title: '旺季与展会差旅超标特批实施细则',
+            version: 'v1.4 · 2026-02-01 生效',
+            section: '第二章 2.2 超标审批权限矩阵',
+            before: '如遇大型行业展会、法定节假日前后或协议酒店满房导致房价超标，员工须行前发起特批流程。',
+            highlight: '单晚超标 20% 以内（一线城市 ≤ 780 元）可由直属总监审批实报实销；超出 20% 须加签 VP 及财务 BP；未提前审批的超标部分由个人承担。',
+            after: '审批通过后系统自动解锁商旅平台超标预订限制。'
+          }
+        };
+
+        function showDemoToast(msg) {
+          let toast = document.getElementById('starDemoToast');
+          if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'starDemoToast';
+            toast.className = 'star-demo-toast hidden';
+            document.body.appendChild(toast);
+          }
+          toast.textContent = msg;
+          toast.classList.remove('hidden');
+          clearTimeout(window._starDemoToastTimer);
+          window._starDemoToastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+        }
+
+        function renderDemoCitation(id) {
+          const c = DEMO_CITATIONS[id];
+          if (!c) return;
+          document.getElementById('drawerCiteBadge').textContent = c.badge;
+          document.getElementById('drawerScoreBadge').textContent = c.score;
+          document.getElementById('drawerCiteBody').innerHTML = `
+            <div class="star-demo-doc-meta">
+              <div class="star-demo-doc-title">${c.title}</div>
+              <span class="star-demo-doc-ver">${c.version}</span>
+              <div class="star-demo-doc-sec">定位章节：${c.section}</div>
+            </div>
+            <div class="star-demo-doc-excerpt">
+              <p>${c.before}</p>
+              <p class="cite-hl">${c.highlight}</p>
+              <p style="color: #94a3b8;">${c.after}</p>
+            </div>
+          `;
+          document.querySelectorAll('.star-demo-cite-inline').forEach((b) => {
+            b.classList.toggle('is-active', Number(b.getAttribute('data-demo-cite')) === id);
+          });
+        }
+
+        document.querySelectorAll('.demo-cite-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.getAttribute('data-demo-cite'));
+            renderDemoCitation(id);
+            showDemoToast(`已定位至原文引用 [${id}] 并高亮目标条款`);
+          });
+        });
+        renderDemoCitation(1);
+
+        let ticketCount = 2;
+        let selectedFbTag = '制度版本已过期';
+
+        document.getElementById('demoCopyBtn').addEventListener('click', () => {
+          showDemoToast('已复制三段式核心结论与制度出处');
+        });
+        document.getElementById('demoThumbUpBtn').addEventListener('click', () => {
+          showDemoToast('感谢正反馈，已写入黄金评测集正样本');
+        });
+        document.getElementById('demoThumbDownBtn').addEventListener('click', () => {
+          document.getElementById('demoFeedbackCard').classList.remove('hidden');
+        });
+        document.getElementById('demoCloseFbBtn').addEventListener('click', () => {
+          document.getElementById('demoFeedbackCard').classList.add('hidden');
+        });
+        document.querySelectorAll('.fb-tag-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedFbTag = btn.getAttribute('data-fb-tag');
+            document.querySelectorAll('.fb-tag-btn').forEach((b) => {
+              b.classList.toggle('active', b === btn);
+            });
+          });
+        });
+        document.getElementById('demoSubmitFbBtn').addEventListener('click', () => {
+          ticketCount += 1;
+          document.getElementById('demoTicketBadge').textContent = `${ticketCount} 待处理`;
+          document.getElementById('demoFbNote').value = '';
+          document.getElementById('demoFeedbackCard').classList.add('hidden');
+          showDemoToast(`已将「${selectedFbTag}」转化为治理工单 TK-${204 + ticketCount} 并推送至后台！`);
+        });
+      })();
     </script>
     <script src="visual-editor.js"></script>
   </body>

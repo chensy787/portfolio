@@ -1,0 +1,3623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KOP Global D2C 2.0 — 海外游戏支付与低代码建站平台</title>
+  <style>
+    :root {
+      --brand: #5B4EF5;
+      --brand-hover: #4839E0;
+      --brand-soft: #EEF0FF;
+      --bg-app: #F6F7FB;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --success: #10B981;
+      --success-soft: #ECFDF5;
+      --warning: #F59E0B;
+      --warning-soft: #FFFBEB;
+      --danger: #EF4444;
+      --danger-soft: #FEF2F2;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
+      /* Dark Builder Tokens */
+      --dark-bg: #0E1017;
+      --dark-panel: #161923;
+      --dark-elevated: #1E2230;
+      --dark-border: #2A2F42;
+      --dark-text: #F1F5F9;
+      --dark-muted: #8B95B0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    input, select { font-family: inherit; }
+
+    /* Layout */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 228px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .brand-bar {
+      height: 56px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+    }
+    .logo-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+    .merchant-box {
+      margin: 14px 12px 10px;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .merchant-name { font-weight: 600; font-size: 13px; color: var(--text-primary); display: flex; align-items: center; justify-content: space-between; }
+    .merchant-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .nav-group-label {
+      padding: 12px 16px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .nav-item {
+      margin: 2px 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      transition: all 0.15s ease;
+      width: calc(100% - 20px);
+      text-align: left;
+    }
+    .nav-item:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .nav-item.active {
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 600;
+    }
+    .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .nav-tag {
+      margin-left: auto;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: #E2E8F0;
+      color: var(--text-secondary);
+    }
+    .nav-item.active .nav-tag { background: var(--brand); color: #fff; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Main Content */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .sandbox-banner {
+      background: #FEF3C7;
+      color: #92400E;
+      padding: 6px 24px;
+      font-size: 12px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #FDE68A;
+    }
+    .sandbox-banner.visible { display: flex; }
+
+    .topbar {
+      height: 56px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .page-title { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+    .env-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; }
+    .dot-live { background: var(--success); }
+    .dot-sandbox { background: var(--warning); }
+
+    .topbar-right { display: flex; align-items: center; gap: 14px; }
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+    .switch {
+      width: 34px; height: 18px;
+      background: #CBD5E1;
+      border-radius: 99px;
+      position: relative;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      transition: 0.2s;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+    .switch.on { background: var(--warning); }
+    .switch.on::after { left: 18px; }
+
+    .btn {
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-hover); }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text-primary); }
+    .btn-outline:hover { background: var(--bg-subtle); }
+
+    .content-scroll {
+      padding: 22px 24px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Cards & Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 8px 0 6px;
+      letter-spacing: -0.02em;
+    }
+    .kpi-trend {
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .trend-up { color: var(--success); font-weight: 600; }
+    .trend-down { color: var(--danger); font-weight: 600; }
+
+    .grid-2-1 {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 14px; font-weight: 700; }
+    .card-sub { font-size: 12px; color: var(--text-muted); }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #FAFBFD; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-success { background: var(--success-soft); color: #047857; }
+    .pill-warning { background: var(--warning-soft); color: #B45309; }
+    .pill-danger { background: var(--danger-soft); color: #B91C1C; }
+    .pill-brand { background: var(--brand-soft); color: var(--brand); }
+
+    /* Settlement Box */
+    .settlement-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .balance-block {
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .balance-amount { font-size: 22px; font-weight: 700; margin: 4px 0; }
+
+    /* Pricing Engine */
+    .pricing-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .input-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
+    }
+    .input-group input {
+      border: none;
+      outline: none;
+      width: 80px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+    .inline-price-input {
+      width: 96px;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: right;
+    }
+    .inline-price-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 2px var(--brand-soft);
+    }
+    .price-cell-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    tr:hover .price-cell-wrap,
+    .price-cell-wrap:hover {
+      background: #EEF0FF;
+    }
+    .price-readonly-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .price-edit-pencil {
+      opacity: 0;
+      color: var(--brand);
+      font-size: 12px;
+      line-height: 1;
+      transition: opacity 0.15s ease;
+    }
+    tr:hover .price-edit-pencil,
+    .price-cell-wrap:hover .price-edit-pencil {
+      opacity: 1;
+    }
+    .price-editing-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+    }
+    .price-compare-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .price-unlock-btn {
+      margin-left: 6px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      color: #64748B;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .store-hero { position: relative; }
+    .hero-set-img-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 5;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #E2E8F0;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .hero-set-img-btn:hover {
+      background: rgba(91, 78, 245, 0.9);
+      border-color: #818CF8;
+      color: #FFFFFF;
+    }
+    .store-hero-content {
+      max-width: 661px;
+      max-height: 200px;
+      overflow: hidden;
+    }
+    .price-unlock-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: #EEF0FF;
+    }
+
+    /* Transaction Split View */
+    .tx-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .tx-row { cursor: pointer; }
+    .tx-row.selected { background: var(--brand-soft) !important; }
+    .timeline {
+      position: relative;
+      padding-left: 20px;
+      margin: 14px 0;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 6px; top: 6px; bottom: 6px;
+      width: 2px;
+      background: var(--border);
+    }
+    .tl-item {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .tl-dot {
+      position: absolute;
+      left: -19px; top: 4px;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--success);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px var(--success);
+    }
+    .tl-dot.warn { background: var(--warning); box-shadow: 0 0 0 1px var(--warning); }
+    .breakdown-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .bd-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .bd-row.total {
+      border-top: 1px dashed var(--border-strong);
+      margin-top: 6px;
+      padding-top: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    /* Low-Code Builder (Dark Immersive Mode - 2.0 Faithful Upgrade) */
+    .builder-shell {
+      background: var(--dark-bg);
+      color: var(--dark-text);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--dark-border);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 96px);
+      min-height: 680px;
+    }
+    .builder-top {
+      height: 50px;
+      background: var(--dark-panel);
+      border-bottom: 1px solid var(--dark-border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .builder-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 220px 1fr 276px;
+      min-height: 0;
+    }
+    .b-left, .b-right {
+      background: var(--dark-panel);
+      padding: 12px;
+      overflow-y: auto;
+    }
+    .b-left { border-right: 1px solid var(--dark-border); }
+    .b-right { border-left: 1px solid var(--dark-border); }
+    .b-center {
+      background: #080A10;
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .tree-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--dark-muted);
+      cursor: pointer;
+      margin-bottom: 2px;
+      transition: 0.12s;
+    }
+    .tree-item:hover { background: var(--dark-elevated); color: var(--dark-text); }
+    .tree-item.active { background: rgba(91, 78, 245, 0.22); color: #C7D2FE; font-weight: 600; }
+    .tree-sub { padding-left: 28px; font-size: 11.5px; color: #7C85A2; }
+    .tree-add {
+      border: 1px dashed var(--dark-border);
+      color: #818CF8;
+      justify-content: center;
+      margin-top: 8px;
+    }
+    .tree-divider {
+      height: 1px;
+      background: var(--dark-border);
+      margin: 12px 0;
+    }
+
+    .preview-frame {
+      background: #14172B;
+      border: 1px solid var(--dark-border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: width 0.25s ease;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .preview-frame.desktop { width: 100%; max-width: 820px; }
+    .preview-frame.mobile { width: 360px; }
+
+    .store-nav {
+      padding: 11px 22px;
+      background: rgba(16, 19, 36, 0.88);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .store-nav-links {
+      display: flex;
+      gap: 18px;
+      font-size: 12px;
+      color: #CBD5E1;
+      white-space: nowrap;
+    }
+    .preview-frame.mobile .store-nav-links { display: none; }
+    .store-hero {
+      position: relative;
+      padding: 44px 32px;
+      background:
+        radial-gradient(circle at 72% 28%, rgba(251, 146, 60, 0.35), transparent 42%),
+        radial-gradient(circle at 20% 80%, rgba(91, 78, 245, 0.45), transparent 55%),
+        linear-gradient(135deg, #0F172A 0%, #1E1B4B 55%, #172554 100%);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+    .store-hero-blur {
+      position: absolute;
+      inset: 0;
+      backdrop-filter: blur(0px);
+      pointer-events: none;
+    }
+    .store-hero-content { position: relative; z-index: 2; max-width: 520px; }
+    .store-hero h2 { font-size: 24px; font-weight: 800; letter-spacing: 0.02em; margin-bottom: 8px; outline: none; }
+    .store-hero h2:focus { background: rgba(91,78,245,0.28); border-radius: 4px; padding: 0 4px; }
+    .hero-cta-row { display: flex; gap: 10px; margin-top: 16px; }
+    .btn-coral { background: #F97362; color: #fff; padding: 7px 16px; border-radius: 5px; font-size: 12px; font-weight: 600; }
+    .btn-coral:hover { background: #EA5846; }
+
+    .add-block-divider {
+      display: flex;
+      justify-content: center;
+      margin: -11px 0;
+      position: relative;
+      z-index: 5;
+    }
+    .add-block-pill {
+      background: #6D5DFB;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 99px;
+      box-shadow: 0 2px 8px rgba(91,78,245,0.4);
+      cursor: pointer;
+    }
+
+    .store-section {
+      padding: 24px 22px;
+      background: linear-gradient(180deg, #1A1D3D 0%, #151833 100%);
+    }
+    .store-section-title {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #F59E0B;
+      margin-bottom: 6px;
+    }
+    .store-group-title {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #FBBF24;
+      margin: 14px 0 12px;
+    }
+    .store-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .preview-frame.mobile .store-grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .game-sku-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      transition: 0.15s;
+    }
+    .game-sku-card:hover { border-color: rgba(129, 140, 248, 0.6); background: rgba(255,255,255,0.07); }
+    .sku-art {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+      background: radial-gradient(circle, rgba(245,158,11,0.16), transparent 70%);
+      border-radius: 6px;
+    }
+    .sku-title { font-size: 12px; font-weight: 700; color: #F8FAFC; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sku-desc { font-size: 10.5px; color: #94A3B8; line-height: 1.35; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .sku-footer { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .sku-price { font-size: 12.5px; font-weight: 700; color: #F8FAFC; }
+    .btn-buy-sm { background: #6D5DFB; color: #fff; font-size: 10.5px; font-weight: 600; padding: 4px 9px; border-radius: 4px; }
+
+    .news-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .preview-frame.mobile .news-grid-3 { grid-template-columns: 1fr; }
+    .news-card {
+      height: 82px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: linear-gradient(135deg, #1E293B, #0F172A);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      font-size: 11px;
+      font-weight: 600;
+      color: #E2E8F0;
+    }
+
+    .prop-group {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--dark-border);
+    }
+    .prop-title { font-size: 11px; font-weight: 700; color: var(--dark-muted); text-transform: uppercase; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+    .prop-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--dark-elevated);
+      border: 1px solid var(--dark-border);
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .color-chip { width: 16px; height: 16px; border-radius: 3px; background: #5B4EF5; border: 1px solid rgba(255,255,255,0.25); }
+    .dark-input {
+      width: 100%;
+      background: var(--dark-elevated);
+      border: 1px solid var(--dark-border);
+      color: var(--dark-text);
+      padding: 6px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    .sku-search-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .sku-search-input { width: 280px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; outline: none; }
+    .sku-search-input:focus { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-soft); }
+    .tpl-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
+    .tpl-badge.inherited { background: var(--brand-soft); color: var(--brand); border-color: #D8D4FD; }
+    .tpl-badge.overridden { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }
+    .country-price-row { transition: background 0.15s ease; }
+    .country-price-row:hover { background: #F8FAFC; }
+    .pencil-trigger { opacity: 0; transition: opacity 0.15s ease; color: var(--brand); cursor: pointer; font-size: 12px; margin-left: 6px; }
+    .country-price-row:hover .pencil-trigger { opacity: 1; }
+    .price-drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); z-index: 1200; display: none; justify-content: flex-end; }
+    .price-drawer-backdrop.open { display: flex; }
+    .price-drawer { width: 640px; max-width: 96vw; background: #FFFFFF; height: 100%; display: flex; flex-direction: column; box-shadow: -8px 0 28px rgba(15, 23, 42, 0.16); animation: drawerSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes drawerSlideIn { from { transform: translateX(32px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .price-drawer-head { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .price-drawer-body { flex: 1; overflow-y: auto; padding: 18px 22px; }
+    .price-drawer-foot { padding: 14px 22px; border-top: 1px solid var(--border); background: #FFFFFF; display: flex; justify-content: space-between; align-items: center; }
+    .drawer-toast { position: fixed; top: 20px; right: 24px; z-index: 1300; padding: 9px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; display: none; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15); }
+    .drawer-toast.error { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; display: block; }
+    .drawer-toast.success { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; display: block; }
+    .b2b-switch-wrap { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+    .b2b-switch { position: relative; width: 38px; height: 22px; border-radius: 999px; background: #CBD5E1; transition: background 0.18s ease; flex-shrink: 0; border: none; padding: 0; cursor: pointer; }
+    .b2b-switch.on { background: #1AB235; }
+    .b2b-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.2); transition: transform 0.18s ease; }
+    .b2b-switch.on::after { transform: translateX(16px); }
+    .b2b-switch-lbl { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .b2b-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--border); margin-bottom: 4px; padding: 0 4px; }
+    .b2b-tab { padding: 10px 4px; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; border-top: none; border-left: none; border-right: none; }
+    .b2b-tab.active { color: var(--brand); border-bottom-color: var(--brand); }
+    .chart-wrap { position: relative; width: 100%; }
+    .chart-legend { display: inline-flex; align-items: center; gap: 14px; font-size: 11.5px; color: var(--text-secondary); margin-right: 10px; }
+    .chart-legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+    .chart-legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .chart-tooltip { position: absolute; top: 12px; left: 0; min-width: 164px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); pointer-events: none; opacity: 0; transform: translate(-50%, -6px); transition: opacity 0.15s ease, left 0.12s cubic-bezier(0.22, 1, 0.36, 1), top 0.12s cubic-bezier(0.22, 1, 0.36, 1); z-index: 20; }
+    .chart-tooltip.visible { opacity: 1; }
+    .chart-line-anim { stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: chartDraw 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes chartDraw { to { stroke-dashoffset: 0; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-bar">
+        <div class="logo">
+          <span>KOP</span>
+          <span class="logo-badge">2.0 D2C</span>
+        </div>
+      </div>
+
+      <div class="merchant-box">
+        <div class="merchant-name">
+          <span>Last Empire: War Z</span>
+          <span style="color:var(--brand);font-size:11px;">▾</span>
+        </div>
+        <div class="merchant-meta">App ID: 231532 · 全球发行</div>
+      </div>
+
+      <div class="nav-group-label">支付与资金 · Console</div>
+      <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>经营工作台</span>
+      </button>
+      <button class="nav-item" data-tab="transactions" onclick="switchTab('transactions', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        <span>交易与对账</span>
+      </button>
+      <button class="nav-item" data-tab="settlement" onclick="switchTab('settlement', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
+        <span>结算账单</span>
+      </button>
+
+      <div class="nav-group-label">应用与增长 · Builder</div>
+      <button class="nav-item" data-tab="apps" onclick="switchTab('apps', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M17 13v8M13 17h8"/></svg>
+        <span>所有应用</span>
+        <span class="nav-tag">SKU</span>
+      </button>
+      <button class="nav-item" data-tab="builder" onclick="switchTab('builder', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8M12 18v2"/></svg>
+        <span>低代码建站器</span>
+        <span class="nav-tag">2.0</span>
+      </button>
+
+      <div class="nav-group-label">全局设置 · Settings</div>
+      <button class="nav-item" data-tab="pricing" onclick="switchTab('pricing', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/></svg>
+        <span>定价模板</span>
+      </button>
+
+      <div class="sidebar-footer">
+        <div>KOP 2.0 重构演示原型</div>
+        <div style="margin-top:2px;">PM 商业闭环 × 资深 B 端 UX</div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <div id="sandboxBanner" class="sandbox-banner">
+        <span>⚠️ 当前处于 <strong>Sandbox 沙盒测试环境</strong>：所有订单与 Webhook 回调均为模拟数据，不会产生真实资金结算。</span>
+        <button class="btn btn-outline" style="padding:3px 10px;" onclick="toggleSandbox()">切回生产环境</button>
+      </div>
+
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="pageTitle" class="page-title">经营工作台</h1>
+          <span id="envPill" class="env-pill">
+            <span id="envDot" class="dot dot-live"></span>
+            <span id="envText">Live 生产环境</span>
+          </span>
+        </div>
+        <div class="topbar-right">
+          <div class="toggle-wrap">
+            <span>沙盒模式</span>
+            <div id="sandboxSwitch" class="switch" onclick="toggleSandbox()"></div>
+          </div>
+          <button class="btn btn-outline" onclick="switchTab('builder', document.querySelectorAll('.sidebar .nav-item')[4])">打开官方商城编辑器</button>
+          <button class="btn btn-primary" onclick="alert('已导出当前周期 D2C 对账报表 (CSV)')">导出对账单</button>
+        </div>
+      </header>
+
+      <div class="content-scroll">
+        <!-- 1. DASHBOARD -->
+        <section id="view-dashboard" class="view-section active">
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="kpi-label"><span>总交易额 (GMV)</span><span>USD</span></div>
+              <div id="kpi-gmv" class="kpi-value num">$128,450.00</div>
+              <div class="kpi-trend"><span class="trend-up">▲ +18.4%</span><span style="color:var(--text-muted)">较过去7天</span></div>
+            </div>
+            <div class="card">
+              <div class="kpi-label"><span>扣除税费后净收入</span><span>Net</span></div>
+              <div id="kpi-net" class="kpi-value num">$114,892.50</div>
+              <div class="kpi-trend"><span class="trend-up">▲ +16.2%</span><span style="color:var(--text-muted)">平均净利率 89.4%</span></div>
+            </div>
+            <div class="card">
+              <div class="kpi-label"><span>收银台支付成功率</span><span>CVR</span></div>
+              <div id="kpi-cvr" class="kpi-value num">84.6%</div>
+              <div class="kpi-trend"><span class="trend-up">▲ +4.1%</span><span style="color:var(--text-muted)">本地钱包接入后提升</span></div>
+            </div>
+            <div class="card">
+              <div class="kpi-label"><span>异常 / 拒付订单</span><span>Risk</span></div>
+              <div id="kpi-risk" class="kpi-value num">12 笔</div>
+              <div class="kpi-trend"><span class="trend-down">0.18% 拒付率</span><span style="color:var(--text-muted)">低于行业阈值 1%</span></div>
+            </div>
+          </div>
+
+          <div class="grid-2-1">
+            <div class="card">
+              <div class="card-header" style="flex-wrap:wrap;gap:8px;">
+                <div>
+                  <div class="card-title">D2C 商城销售额 vs 净结算趋势</div>
+                  <div class="card-sub">近 7 日实时流水（悬停查看每日销售额与净收入对比）</div>
+                </div>
+                <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+                  <div class="chart-legend">
+                    <span class="chart-legend-item"><span class="chart-legend-dot" style="background:#5B4EF5;"></span>销售额</span>
+                    <span class="chart-legend-item"><span class="chart-legend-dot" style="background:#10B981;"></span>净收入</span>
+                  </div>
+                  <span id="dashChartBadge" class="pill pill-brand">已绕过渠道 30% 抽成，本周多留存 $38,535</span>
+                </div>
+              </div>
+              <!-- Interactive SVG Chart -->
+              <div class="chart-wrap">
+                <div id="chartTooltip" class="chart-tooltip"></div>
+                <svg id="dashTrendSvg" viewBox="0 0 640 190" style="width:100%;height:190px;overflow:visible;cursor:crosshair;" onmousemove="handleDashChartHover(event)" onmouseleave="hideDashChartTooltip()">
+                  <defs>
+                    <linearGradient id="gmvGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#5B4EF5" stop-opacity="0.20"/>
+                      <stop offset="100%" stop-color="#5B4EF5" stop-opacity="0.01"/>
+                    </linearGradient>
+                    <linearGradient id="netGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#10B981" stop-opacity="0.18"/>
+                      <stop offset="100%" stop-color="#10B981" stop-opacity="0.01"/>
+                    </linearGradient>
+                  </defs>
+                  <line x1="30" y1="30" x2="620" y2="30" stroke="#F1F5F9" stroke-dasharray="3 3" />
+                  <line x1="30" y1="80" x2="620" y2="80" stroke="#F1F5F9" stroke-dasharray="3 3" />
+                  <line x1="30" y1="130" x2="620" y2="130" stroke="#F1F5F9" stroke-dasharray="3 3" />
+                  <line x1="30" y1="155" x2="620" y2="155" stroke="#E2E8F0" />
+                  <text x="0" y="34" fill="#94A3B8" font-size="10">25k</text>
+                  <text x="0" y="84" fill="#94A3B8" font-size="10">15k</text>
+                  <text x="0" y="134" fill="#94A3B8" font-size="10">5k</text>
+                  <path id="chartArea" d="M40,120 L135,95 L230,105 L325,60 L420,72 L515,40 L610,28 L610,155 L40,155 Z" fill="url(#gmvGrad)" />
+                  <path id="chartAreaNet" d="M40,132 L135,108 L230,118 L325,76 L420,88 L515,58 L610,46 L610,155 L40,155 Z" fill="url(#netGrad)" />
+                  <polyline id="chartLineGmv" class="chart-line-anim" fill="none" stroke="#5B4EF5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="40,120 135,95 230,105 325,60 420,72 515,40 610,28" />
+                  <polyline id="chartLineNet" class="chart-line-anim" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="40,132 135,108 230,118 325,76 420,88 515,58 610,46" />
+                  <line id="chartCrosshair" x1="0" y1="20" x2="0" y2="155" stroke="#94A3B8" stroke-width="1" stroke-dasharray="4 3" style="opacity:0;transition:opacity 0.14s ease;" />
+                  <g id="chartDotsGmv" fill="#5B4EF5"></g>
+                  <g id="chartDotsNet" fill="#10B981"></g>
+                  <circle id="chartActiveGmv" cx="0" cy="0" r="6" fill="#5B4EF5" stroke="#FFFFFF" stroke-width="2.5" style="opacity:0;filter:drop-shadow(0 2px 6px rgba(91,78,245,0.45));transition:opacity 0.12s ease;" />
+                  <circle id="chartActiveNet" cx="0" cy="0" r="5.5" fill="#10B981" stroke="#FFFFFF" stroke-width="2.5" style="opacity:0;filter:drop-shadow(0 2px 6px rgba(16,185,129,0.45));transition:opacity 0.12s ease;" />
+                  <text x="34" y="175" fill="#94A3B8" font-size="10">11/19</text>
+                  <text x="129" y="175" fill="#94A3B8" font-size="10">11/20</text>
+                  <text x="224" y="175" fill="#94A3B8" font-size="10">11/21</text>
+                  <text x="319" y="175" fill="#94A3B8" font-size="10">11/22</text>
+                  <text x="414" y="175" fill="#94A3B8" font-size="10">11/23</text>
+                  <text x="509" y="175" fill="#94A3B8" font-size="10">11/24</text>
+                  <text x="594" y="175" fill="#94A3B8" font-size="10">11/25</text>
+                </svg>
+              </div>
+            </div>
+
+            <div class="card settlement-card">
+              <div class="card-header" style="margin-bottom:8px;">
+                <div class="card-title">资金结算账户</div>
+                <span class="pill pill-success">T+7 自动结算</span>
+              </div>
+              <div>
+                <div class="balance-block">
+                  <div style="font-size:11px;color:var(--text-muted);">可提现结算余额 (Available)</div>
+                  <div id="settle-avail" class="balance-amount num">$42,680.40</div>
+                  <div id="settle-avail-meta" style="font-size:11px;color:var(--text-secondary);">最近结算：2026-11-20 · Wire Transfer</div>
+                </div>
+                <div class="balance-block" style="margin-bottom:0;">
+                  <div style="font-size:11px;color:var(--text-muted);">在途待清算资金 (Pending)</div>
+                  <div id="settle-pend" class="balance-amount num" style="font-size:18px;">$18,920.00</div>
+                  <div id="settle-pend-meta" style="font-size:11px;color:var(--text-secondary);">预计释放日：2026-11-28</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">热销虚拟礼包排行</div>
+                <span class="card-sub">已绑定低代码商城 SKU</span>
+              </div>
+              <table>
+                <thead><tr><th>排名</th><th>SKU ID</th><th>礼包名称</th><th>销量</th><th>销售额 (USD)</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td class="num">SKU-9012</td><td>黄金指挥官月卡</td><td class="num">1,842</td><td class="num" style="font-weight:600;">$36,821.58</td></tr>
+                  <tr><td>2</td><td class="num">SKU-9045</td><td>6480 钻石首充双倍包</td><td class="num">615</td><td class="num" style="font-weight:600;">$61,493.85</td></tr>
+                  <tr><td>3</td><td class="num">SKU-9003</td><td>末日远征资源补给箱</td><td class="num">2,310</td><td class="num" style="font-weight:600;">$11,526.90</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">高转化国家与本地支付渠道</div>
+                <span class="card-sub">近 7 日</span>
+              </div>
+              <table>
+                <thead><tr><th>国家/地区</th><th>主流本地渠道</th><th>支付成功率</th><th>净收入贡献</th></tr></thead>
+                <tbody>
+                  <tr><td>🇯🇵 日本 (JP)</td><td>PayPay / Credit Card</td><td><span class="pill pill-success num">91.2%</span></td><td class="num" style="font-weight:600;">$48,120.00</td></tr>
+                  <tr><td>🇮🇩 印尼 (ID)</td><td>DANA / GoPay / OVO</td><td><span class="pill pill-success num">86.4%</span></td><td class="num" style="font-weight:600;">$29,410.50</td></tr>
+                  <tr><td>🇧🇷 巴西 (BR)</td><td>PIX 即时支付</td><td><span class="pill pill-warning num">78.9%</span></td><td class="num" style="font-weight:600;">$21,340.00</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. GLOBAL PRICING TEMPLATES & TAX ENGINE (1:N) -->
+        <section id="view-pricing" class="view-section">
+          <div class="card" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div>
+                <div class="card-title">定价模板与全球税费引擎</div>
+                <div class="card-sub">通过定价模板将同一套多国价格与税费策略，批量应用到多个应用及应用内商品</div>
+              </div>
+              <select id="activeTemplateSelect" class="inline-price-input" style="min-width:240px;text-align:left;font-weight:600;" onchange="selectPricingTemplate(this.value)"></select>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-outline" style="color:#DC2626;border-color:#FECACA;" onclick="deleteCurrentTemplate()">删除模板</button>
+              <button class="btn btn-primary" onclick="openCreateTemplateModal()">+ 创建定价模板</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="b2b-tabs" style="margin-bottom:14px;">
+              <button id="tplTabPricingBtn" class="b2b-tab active" onclick="switchTplSubTab('pricing')">模板价格与税费配置</button>
+              <button id="tplTabLinkedBtn" class="b2b-tab" onclick="switchTplSubTab('linked')">已关联商品 (<span id="tplLinkedCount">0</span>)</button>
+            </div>
+
+            <div id="tplPricingSubView">
+              <div class="pricing-toolbar">
+                <div>
+                  <div class="card-title" id="tplDetailTitle">全球标准汇率模板</div>
+                  <div class="card-sub">修改基准价或微调任意国家实付价，保存后将批量同步至所有已关联的应用商品</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                  <div class="input-group">
+                    <span style="font-size:12px;color:var(--text-muted);">基准价 USD $</span>
+                    <input id="baseUsdInput" type="number" value="99.99" step="1" oninput="recalcPricing()" />
+                  </div>
+                  <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+                    <input id="psychRound" type="checkbox" checked onchange="recalcPricing()" />
+                    <span>启用心理尾数 (.99 / 整百)</span>
+                  </label>
+                  <button class="btn btn-primary" onclick="saveTemplateAndSyncSkus()">保存模板并批量同步</button>
+                </div>
+              </div>
+
+              <table>
+                <thead>
+                  <tr>
+                    <th>国家 / 地区</th>
+                    <th>结算币种</th>
+                    <th>实时汇率</th>
+                    <th>当地税率 (VAT/GST)</th>
+                    <th style="text-align:right;">玩家实付价（可微调锁定）</th>
+                    <th style="text-align:right;">代扣税额</th>
+                    <th style="text-align:right;">预估净收入 (USD)</th>
+                    <th>定价状态</th>
+                  </tr>
+                </thead>
+                <tbody id="pricingTableBody"></tbody>
+              </table>
+            </div>
+
+            <div id="tplLinkedSubView" style="display:none;">
+              <div class="sku-search-bar">
+                <input id="tplLinkedSearch" class="sku-search-input" placeholder="搜索已关联商品名称、ID 或所属应用" oninput="renderTemplateLinkedSkus()" />
+                <button class="btn btn-primary" onclick="openBindSkuModal()">+ 关联应用商品</button>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>商品名称</th>
+                    <th>商品 ID</th>
+                    <th>所属应用</th>
+                    <th>当前基准价</th>
+                    <th style="text-align:right;">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="tplLinkedTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. TRANSACTIONS & RECONCILIATION (Upgraded with Filters, 4-Card Summary & Currency Breakdown) -->
+        <section id="view-transactions" class="view-section">
+          <!-- Filter Bar -->
+          <div class="card" style="margin-bottom:16px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">起止时间</span>
+              <select id="txRangeFilter" class="inline-price-input" style="width:auto;text-align:left;" onchange="renderTransactions()">
+                <option value="7d">近 7 天（默认）</option>
+                <option value="30d">近 30 天</option>
+                <option value="all">全部周期</option>
+              </select>
+              <span style="font-size:12px;color:var(--text-secondary);font-weight:600;margin-left:6px;">应用</span>
+              <select id="txAppFilter" class="inline-price-input" style="width:auto;text-align:left;" onchange="renderTransactions()">
+                <option value="all">全部应用</option>
+                <option value="Last Empire">Last Empire : War Z</option>
+                <option value="Stellar Odyssey">Stellar Odyssey</option>
+              </select>
+              <span style="font-size:12px;color:var(--text-secondary);font-weight:600;margin-left:6px;">状态</span>
+              <select id="txStatusFilter" class="inline-price-input" style="width:auto;text-align:left;" onchange="renderTransactions()">
+                <option value="all">全部状态</option>
+                <option value="已完成">已完成</option>
+                <option value="发货重试中">发货重试中</option>
+                <option value="沙盒成功">沙盒成功</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-outline" onclick="openCurrencyBreakdownModal()">查看货币细分列表 &gt;</button>
+              <button class="btn btn-primary" onclick="alert('已导出当前筛选条件下的交易对账明细 (CSV)')">导出明细</button>
+            </div>
+          </div>
+
+          <!-- 4-Card Self-Consistent Financial Overview -->
+          <div class="kpi-grid" style="margin-bottom:16px;">
+            <div class="card" style="padding:14px 16px;">
+              <div class="kpi-label"><span>支付总额 (Gross)</span><span>USD</span></div>
+              <div id="txSumGross" class="kpi-value num" style="font-size:20px;margin:6px 0 2px;">$0.00</div>
+              <div style="font-size:11px;color:var(--text-muted);">查询条件内玩家实付折算</div>
+            </div>
+            <div class="card" style="padding:14px 16px;">
+              <div class="kpi-label"><span>平台与渠道处理费</span><span>Fee</span></div>
+              <div id="txSumFee" class="kpi-value num" style="font-size:20px;margin:6px 0 2px;color:var(--danger);">-$0.00</div>
+              <div style="font-size:11px;color:var(--text-muted);">含本地钱包通道费率</div>
+            </div>
+            <div class="card" style="padding:14px 16px;">
+              <div class="kpi-label"><span>当地代扣税费 (VAT/GST)</span><span>Tax</span></div>
+              <div id="txSumTax" class="kpi-value num" style="font-size:20px;margin:6px 0 2px;color:var(--warning);">-$0.00</div>
+              <div style="font-size:11px;color:var(--text-muted);">合规代扣代缴税额</div>
+            </div>
+            <div class="card" style="padding:14px 16px;">
+              <div class="kpi-label"><span>收入总额 (Net)</span><span>Settlement</span></div>
+              <div id="txSumNet" class="kpi-value num" style="font-size:20px;margin:6px 0 2px;color:var(--success);">$0.00</div>
+              <div style="font-size:11px;color:var(--text-muted);">Gross - 处理费 - 税费</div>
+            </div>
+          </div>
+
+          <div class="tx-layout">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">交易流水明细</div>
+                  <div class="card-sub">点击任意订单查看右侧「资金拆解、汇率换算、发卡行风控与 Webhook 追踪」</div>
+                </div>
+                <span class="pill pill-brand">实时监听中</span>
+              </div>
+              <table>
+                <thead><tr><th>交易 ID</th><th>国家 / 渠道</th><th>玩家实付</th><th>结算净额</th><th>状态</th></tr></thead>
+                <tbody id="txTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="card" id="txDetailPanel">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- 3.2 SETTLEMENT BILLS (Independent Merchant Payout Page) -->
+        <section id="view-settlement" class="view-section">
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header" style="margin-bottom:12px;">
+              <div>
+                <div class="card-title">平台结算账单</div>
+                <div class="card-sub">显示平台向商家打款结算的周期账单（按月/T+7 周期生成）</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <select id="settleYearFilter" class="inline-price-input" style="width:auto;text-align:left;" onchange="renderSettlements()">
+                  <option value="all">2026 - 所有月份</option>
+                  <option value="2026">2026 年</option>
+                  <option value="2025">2025 年</option>
+                </select>
+                <select id="settleStatusFilter" class="inline-price-input" style="width:auto;text-align:left;" onchange="renderSettlements()">
+                  <option value="all">全部状态</option>
+                  <option value="已结算">已结算</option>
+                  <option value="待结算">待结算</option>
+                  <option value="未出账">未出账</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;align-items:baseline;gap:16px;padding:14px 16px;background:var(--bg-subtle);border:1px solid var(--border);border-radius:10px;margin-bottom:16px;">
+              <div>
+                <div style="font-size:12px;color:var(--text-secondary);">已结算总付款汇总 (USD)</div>
+                <div id="settleTotalPaid" class="num" style="font-size:26px;font-weight:800;color:var(--text-primary);margin-top:2px;">$230,930.40</div>
+              </div>
+              <div style="margin-left:auto;text-align:right;font-size:12px;color:var(--text-muted);">
+                <div>默认收款主体：<strong>北京龙创悦动网络科技有限公司</strong></div>
+                <div>结算账户：Wire Transfer · **** 8842</div>
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>账单时间区间</th>
+                  <th style="text-align:right;">账单金额</th>
+                  <th>结算货币</th>
+                  <th>收款人</th>
+                  <th>账单生成时间</th>
+                  <th>状态</th>
+                  <th style="text-align:right;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="settlementTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 3.5 ALL APPS & VIRTUAL ITEM MANAGEMENT -->
+        <section id="view-apps" class="view-section">
+          <!-- App List View -->
+          <div id="appsListView">
+            <div class="card" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div class="card-title">所有应用 (Games & Apps)</div>
+                <div class="card-sub">管理旗下出海游戏，在应用内配置的「虚拟物品」将实时同步至低代码建站器商店模块</div>
+              </div>
+              <button class="btn btn-primary" onclick="openCreateAppModal()">+ 创建新应用</button>
+            </div>
+            <div id="appsGrid" class="grid-2"></div>
+          </div>
+
+          <!-- App Detail View (Matches Image 4: 虚拟物品配置与创建) -->
+          <div id="appDetailView" style="display:none;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <button class="btn btn-outline" onclick="backToAppsList()">← 返回所有应用</button>
+                <span id="detailAppName" style="font-weight:700;font-size:14px;">Last Empire : War Z</span>
+                <span id="detailAppId" style="font-size:12px;color:var(--text-muted);" class="num">ID: 231532</span>
+              </div>
+              <button class="btn btn-primary" onclick="switchTab('builder', document.querySelectorAll('.sidebar .nav-item')[4]);selectBuilderModule('store', document.querySelectorAll('.b-left .tree-item')[4])">在建站器中配置商店区块 →</button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start;">
+              <div class="card" style="padding:10px;">
+                <div style="font-size:11px;font-weight:700;color:var(--text-muted);padding:6px 8px;">应用设置</div>
+                <div class="nav-item" style="margin:2px 0;width:100%;" onclick="switchAppSubTab('items', this)">应用详情</div>
+                <div id="subNavWebhooks" class="nav-item" style="margin:2px 0;width:100%;" onclick="switchAppSubTab('webhooks', this)">Webhooks</div>
+                <div style="font-size:11px;font-weight:700;color:var(--text-muted);padding:10px 8px 6px;">商品管理</div>
+                <div id="subNavItems" class="nav-item active" style="margin:2px 0;width:100%;" onclick="switchAppSubTab('items', this)">虚拟物品</div>
+                <div class="nav-item" style="margin:2px 0;width:100%;" onclick="switchAppSubTab('items', this)">虚拟货币及套餐</div>
+                <div class="nav-item" style="margin:2px 0;width:100%;" onclick="switchAppSubTab('items', this)">捆绑包</div>
+                <div class="nav-item" style="margin:2px 0;width:100%;" onclick="switchAppSubTab('items', this)">商品语言设置</div>
+                <div style="font-size:11px;font-weight:700;color:var(--text-muted);padding:10px 8px 6px;">商城与登录</div>
+                <div class="nav-item" style="margin:2px 0;width:100%;">登录管理器</div>
+                <div class="nav-item" style="margin:2px 0;width:100%;" onclick="switchTab('builder', document.querySelectorAll('.sidebar .nav-item')[4]);selectBuilderModule('store', document.querySelectorAll('.b-left .tree-item')[4])">在线商城 ↗</div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:16px;">
+                <!-- Panel A: Webhooks Settings (Matches Fig 5) -->
+                <div id="appWebhooksPanel" class="card" style="display:none;">
+                  <div class="card-header">
+                    <div>
+                      <div class="card-title">Webhook 设置</div>
+                      <div class="card-sub">创建并维护 Webhook 端点，以便玩家完成支付后异步通知游戏服务器发放道具</div>
+                    </div>
+                    <span class="pill pill-success">● 已启用异步验签</span>
+                  </div>
+                  <div style="display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;max-width:680px;">
+                    <div style="font-size:12px;color:var(--text-secondary);">Webhook URL</div>
+                    <input id="webhookUrlInput" class="inline-price-input" style="width:100%;text-align:left;" value="https://api.lastempire-game.com/kop/webhook" />
+
+                    <div style="font-size:12px;color:var(--text-secondary);">集成参数 · 商户 ID</div>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                      <input class="inline-price-input num" style="flex:1;text-align:left;background:var(--bg-subtle);" readonly value="12234565" />
+                      <button class="btn btn-outline" onclick="alert('已复制商户 ID: 12234565')">复制</button>
+                    </div>
+
+                    <div style="font-size:12px;color:var(--text-secondary);">集成参数 · 应用 ID</div>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                      <input id="webhookAppIdField" class="inline-price-input num" style="flex:1;text-align:left;background:var(--bg-subtle);" readonly value="231532" />
+                      <button class="btn btn-outline" onclick="alert('已复制应用 ID')">复制</button>
+                    </div>
+
+                    <div style="font-size:12px;color:var(--text-secondary);">Webhook 签名密钥</div>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                      <input id="webhookSecretField" class="inline-price-input num" style="flex:1;text-align:left;background:var(--bg-subtle);" readonly value="JJeeYEJ5Ik8Md01SDPj3b" />
+                      <button class="btn btn-outline" onclick="alert('已复制签名密钥')">复制</button>
+                      <button class="btn btn-outline" title="重新生成" onclick="document.getElementById('webhookSecretField').value='whsec_'+Math.random().toString(36).slice(2,14)">↻ 重置</button>
+                    </div>
+                  </div>
+                  <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);display:flex;gap:10px;">
+                    <button class="btn btn-primary" onclick="alert('Webhook 配置已保存！')">保存配置</button>
+                    <button class="btn btn-outline" onclick="alert('已向 ' + document.getElementById('webhookUrlInput').value + ' 发送模拟事件：200 OK (118ms)')">发送测试事件</button>
+                  </div>
+                </div>
+
+                <!-- Panel B: Virtual Items List, Categories & Creation -->
+                <div id="appVirtualItemsPanel" style="display:flex;flex-direction:column;gap:16px;">
+                  <div class="b2b-tabs">
+                    <button id="tabBtnSkuList" class="b2b-tab active" onclick="switchSkuViewTab('list')">商品列表</button>
+                    <button id="tabBtnSkuCat" class="b2b-tab" onclick="switchSkuViewTab('cat')">商品分类</button>
+                  </div>
+
+                  <div id="skuListSubView" style="display:flex;flex-direction:column;gap:16px;">
+                <!-- Existing Items Table -->
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <div class="card-title">虚拟物品列表（已同步至建站器 · 支持价格模板）</div>
+                      <div class="card-sub">支持按名称/ID 搜索、上下架状态切换，以及绑定「国家差异化定价模板」或单品覆写</div>
+                    </div>
+                  </div>
+                  <div class="sku-search-bar">
+                    <input id="skuSearchInput" class="sku-search-input" placeholder="按商品名称或 ID 模糊搜索（如 SKU-9003 / 钻石）" oninput="renderAppItems()" />
+                    <span style="font-size:11px;color:var(--text-muted);">提示：点击价格模板徽标即可唤出多国改价抽屉</span>
+                  </div>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Icon</th>
+                        <th>商品 ID</th>
+                        <th>商品名称</th>
+                        <th>类型 / 分类</th>
+                        <th>基准价 &amp; 国家定价模板</th>
+                        <th>上架状态</th>
+                        <th style="text-align:right;">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="appItemsTableBody"></tbody>
+                  </table>
+                </div>
+
+                <!-- Create Virtual Item Form (Matching Image 4) -->
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title">创建新虚拟物品</div>
+                    <span class="pill pill-brand">请用默认语言“英语”或中文填写以下字段</span>
+                  </div>
+                  <div style="display:grid;grid-template-columns:140px 1fr;gap:14px;align-items:center;max-width:680px;">
+                    <div style="font-size:12px;color:var(--text-secondary);">商品 Icon</div>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                      <img src="assets/medal.png" alt="Icon" style="width:60px;height:60px;border-radius:8px;border:1px dashed var(--border-strong);background:var(--bg-subtle);padding:6px;object-fit:contain;" />
+                      <span style="font-size:11px;color:var(--text-muted);">建议尺寸 80 × 80 · 默认使用勋章图标</span>
+                    </div>
+
+                    <div style="font-size:12px;color:var(--text-secondary);">商品 ID</div>
+                    <input id="newSkuId" class="inline-price-input" style="width:100%;text-align:left;" value="SKU-9088" />
+
+                    <div style="font-size:12px;color:var(--text-secondary);">商品名称</div>
+                    <input id="newSkuName" class="inline-price-input" style="width:100%;text-align:left;" placeholder="例如：传奇指挥官勋章礼盒" value="传奇指挥官勋章礼盒" />
+
+                    <div style="font-size:12px;color:var(--text-secondary);">商品分类</div>
+                    <div style="display:flex;gap:10px;">
+                      <select id="newSkuCategory" class="inline-price-input" style="flex:1;text-align:left;">
+                        <option value="热销礼包">热销礼包</option>
+                        <option value="资源补给">资源补给</option>
+                        <option value="月卡特权">月卡特权</option>
+                      </select>
+                      <select id="newSkuType" class="inline-price-input" style="flex:1;text-align:left;">
+                        <option value="虚拟物品">虚拟物品</option>
+                        <option value="虚拟货币及套餐">虚拟货币及套餐</option>
+                        <option value="捆绑包">捆绑包</option>
+                      </select>
+                    </div>
+
+                    <div style="font-size:12px;color:var(--text-secondary);">基准价格 (USD)</div>
+                    <input id="newSkuUsd" type="number" step="0.01" class="inline-price-input" style="width:160px;text-align:left;" value="29.99" />
+
+                    <div style="font-size:12px;color:var(--text-secondary);">商品描述</div>
+                    <input id="newSkuDesc" class="inline-price-input" style="width:100%;text-align:left;" value="官网直充专属勋章，含 1980 钻石与稀有加速道具" />
+                  </div>
+                  <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;gap:10px;">
+                    <button class="btn btn-primary" onclick="createVirtualItem()">保存并同步至商城</button>
+                    <button class="btn btn-outline" onclick="backToAppsList()">取消</button>
+                  </div>
+                </div>
+                  </div><!-- /#skuListSubView -->
+
+                  <!-- Categories Sub-View (Matches Figma 2308:86364) -->
+                  <div id="skuCatSubView" class="card" style="display:none;">
+                    <div class="card-header">
+                      <div>
+                        <div class="card-title">商品分类管理（实时联动建站器货架）</div>
+                        <div class="card-sub">建站器商店版块按分类挂载商品（建议每分类 4–12 个 SKU）；含商品的分类受防呆保护禁止直接删除</div>
+                      </div>
+                      <button class="btn btn-primary" onclick="openCreateCategoryModal()">+ 新建分类</button>
+                    </div>
+                    <div class="sku-search-bar">
+                      <input id="catSearchInput" class="sku-search-input" placeholder="按分类名称或 ID 模糊搜索" oninput="renderCategoriesTable()" />
+                      <span style="font-size:11px;color:var(--text-muted);">停用分类后，建站器商店将自动隐藏该分类下所有商品</span>
+                    </div>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>编号</th>
+                          <th>名称</th>
+                          <th>ID</th>
+                          <th>所有物品数量</th>
+                          <th>状态</th>
+                          <th style="text-align:right;">操作</th>
+                        </tr>
+                      </thead>
+                      <tbody id="categoriesTableBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. LOW-CODE WEBSTORE BUILDER (2.0 Faithful Upgrade) -->
+        <section id="view-builder" class="view-section">
+          <div class="builder-shell">
+            <div id="builderPreviewBanner" style="display:none;background:#065F46;color:#ECFDF5;padding:8px 18px;font-size:12px;align-items:center;justify-content:space-between;border-bottom:1px solid #047857;">
+              <span>🌐 <strong>线上发布预览态</strong>（<span class="num">https://shop.lastempire-game.com</span>）：现在点击商品卡片「立即购买」将真实唤起 C 端收银台并写入对账流水。</span>
+              <button class="btn btn-outline" style="padding:3px 10px;background:#fff;color:#065F46;" onclick="toggleBuilderPreview(false)">返回编辑模式</button>
+            </div>
+            <div class="builder-top">
+              <div style="display:flex;align-items:center;gap:14px;">
+                <span style="font-size:12px;color:var(--dark-muted);cursor:pointer;" onclick="switchTab('dashboard', document.querySelectorAll('.sidebar .nav-item')[0])">← 返回控制台</span>
+                <div>
+                  <div style="font-weight:700;font-size:12.5px;">Last Empire: War Z <span style="color:var(--dark-muted);font-weight:400;">· 1228439r8</span></div>
+                  <div id="builderSaveStatus" style="font-size:10.5px;color:#34D399;">● 已自动保存更改 · 同步后台 SKU</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <select class="dark-input" style="width:auto;margin:0;padding:4px 8px;">
+                  <option>页面：主页</option>
+                  <option>页面：礼包详情</option>
+                </select>
+                <button id="btnDesktop" class="btn btn-primary" style="padding:4px 10px;" onclick="setViewport('desktop')">PC 桌面端</button>
+                <button id="btnMobile" class="btn btn-outline" style="padding:4px 10px;background:var(--dark-elevated);color:var(--dark-text);border-color:var(--dark-border);" onclick="setViewport('mobile')">移动端</button>
+                <select id="previewCurrency" class="dark-input" style="width:auto;margin:0;padding:4px 8px;" onchange="renderBuilderSkus()">
+                  <option value="USD">币种: USD ($)</option>
+                  <option value="JPY">币种: JPY (¥)</option>
+                  <option value="IDR">币种: IDR (Rp)</option>
+                </select>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <button class="btn btn-outline" style="padding:4px 10px;background:var(--dark-elevated);color:var(--dark-text);border-color:var(--dark-border);" onclick="openQrPreviewModal()">📱 扫码预览</button>
+                <button class="btn btn-outline" style="padding:4px 10px;background:var(--dark-elevated);color:var(--dark-text);border-color:var(--dark-border);" onclick="openPublishHistoryModal()">📜 发布历史</button>
+                <button id="btnPreviewMode" class="btn btn-outline" style="padding:4px 10px;background:var(--dark-elevated);color:var(--dark-text);border-color:var(--dark-border);" onclick="toggleBuilderPreview(true)">▶ 预览</button>
+                <button class="btn btn-primary" style="padding:4px 12px;" onclick="publishStoreSite()">发布</button>
+              </div>
+            </div>
+
+            <div class="builder-body">
+              <!-- Left Full Module Tree -->
+              <div class="b-left">
+                <div class="prop-title">页面区块 · 主页</div>
+                <div class="tree-item" onclick="selectBuilderModule('announcement', this)"><span>📢 公告栏</span></div>
+                <div class="tree-item active" onclick="selectBuilderModule('header', this)"><span>🧭 页头与主视觉</span></div>
+                <div class="tree-item" onclick="selectBuilderModule('carousel', this)"><span>🎞️ 轮播图</span></div>
+                <div class="tree-item tree-sub" onclick="selectBuilderModule('carousel', document.querySelectorAll('.b-left .tree-item')[2])"><span>幻灯片 1 · 幻灯片 2</span></div>
+                <div class="tree-item" onclick="selectBuilderModule('store', this)"><span>🛒 商店（绑定中台SKU）</span></div>
+                <div class="tree-item" onclick="selectBuilderModule('code', this)"><span>&lt;/&gt; 自定义代码</span></div>
+                <div class="tree-item" onclick="selectBuilderModule('media', this)"><span>📰 图文资讯</span></div>
+                <div id="mediaTreeSubItems"></div>
+                <div class="tree-item" onclick="selectBuilderModule('faq', this)"><span>📂 折叠内容 (FAQ)</span></div>
+                <div class="tree-item" onclick="selectBuilderModule('footer', this)"><span>🦶 页脚</span></div>
+                <div class="tree-item tree-add" onclick="openAddBlockModal()">+ 添加区块</div>
+
+                <div class="tree-divider"></div>
+                <div class="prop-title">全局配置</div>
+                <div class="tree-item" onclick="selectBuilderModule('support', this)"><span>🎧 客服系统</span></div>
+                <div class="tree-item" onclick="selectBuilderModule('login', this)"><span>🔐 登录与角色绑定</span></div>
+                <div class="tree-item" onclick="selectBuilderModule('theme', this)"><span>🎨 全局主题</span></div>
+                <div class="tree-item" onclick="selectBuilderModule('seo', this)"><span>🔍 SEO 设置</span></div>
+                <div class="tree-item" onclick="selectBuilderModule('assets', this)"><span>🗂️ 素材库</span></div>
+              </div>
+
+              <!-- Center Immersive Game Store Canvas -->
+              <div class="b-center">
+                <div id="previewFrame" class="preview-frame desktop">
+                  <div class="store-nav" id="storeNavBar">
+                    <div style="font-weight:800;font-size:13px;letter-spacing:0.06em;color:#fff;">LAST EMPIRE <span style="color:#818CF8;">SHOP</span></div>
+                    <div id="storeNavLinks" class="store-nav-links">
+                      <span>主页</span><span>产品目录</span><span>联系方式</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                      <button onclick="event.stopPropagation();openCartModal()" style="display:inline-flex;align-items:center;gap:5px;background:rgba(91,78,245,0.22);border:1px solid rgba(129,140,248,0.45);color:#E0E7FF;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;cursor:pointer;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                        <span>购物车</span>
+                        <span id="storeCartBadge" class="num" style="background:#5B4EF5;color:#fff;padding:0 5px;border-radius:999px;font-size:10px;">0</span>
+                      </button>
+                      <div style="font-size:11px;color:#94A3B8;">UID: 7UWVA3YL</div>
+                    </div>
+                  </div>
+
+                  <div class="store-hero" id="storeHeroBlock" onclick="selectBuilderModule('header', document.querySelectorAll('.b-left .tree-item')[1])">
+                    <div id="heroBlurLayer" class="store-hero-blur"></div>
+                    <button type="button" class="hero-set-img-btn" onclick="event.stopPropagation();openHeroBgImageModal()">🖼️ 设置图片</button>
+                    <div class="store-hero-content">
+                      <h2 id="heroHeadline" contenteditable="true" title="点击直接在画布内编辑主标题">LAST EMPIRE: WAR Z</h2>
+                      <p id="heroSub" style="font-size:12px;color:#E2E8F0;line-height:1.5;" contenteditable="true">
+                        官方全球直充商城 · 支持 PayPay / DANA / PIX 等 60+ 本地支付，绕过渠道抽成额外赠送 10% 钻石。
+                      </p>
+                      <div id="heroCtaRow" class="hero-cta-row">
+                        <button class="btn-coral" onclick="event.stopPropagation();alert('定位至热销礼包区')">立即充值</button>
+                        <button class="btn btn-outline" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.25);" onclick="event.stopPropagation();alert('绑定游戏角色 UID')">绑定角色领礼</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="add-block-divider"><span class="add-block-pill" onclick="openAddBlockModal()">+ 添加区块</span></div>
+
+                  <div id="builderStoreSection" class="store-section" onclick="selectBuilderModule('store', document.querySelectorAll('.b-left .tree-item')[4])">
+                    <div id="builderStoreGroups"></div>
+
+                    <div id="builderMediaSection" style="margin-top:24px;padding:14px;border-radius:10px;border:1px solid transparent;transition:all 0.15s;" onclick="event.stopPropagation();selectBuilderModule('media', document.querySelectorAll('.b-left .tree-item')[6])"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Contextual Inspector -->
+              <div class="b-right" id="builderInspector">
+                <!-- Populated dynamically by JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Modal Overlay (PCI Checkout / Add Block / Delete Confirm) -->
+  <div id="kopModalOverlay" style="display:none;position:fixed;inset:0;background:rgba(9,11,16,0.72);backdrop-filter:blur(4px);z-index:100;align-items:center;justify-content:center;padding:20px;" onclick="if(event.target===this)closeKopModal()">
+    <div id="kopModalCard" style="background:#fff;color:#0F172A;border-radius:14px;max-width:460px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,0.35);overflow:hidden;"></div>
+  </div>
+
+  <!-- SKU Multi-Country Pricing Template Drawer -->
+  <div id="skuPriceDrawerBackdrop" class="price-drawer-backdrop" onclick="if(event.target===this)closeSkuPriceDrawer()">
+    <div class="price-drawer" role="dialog" aria-label="设置商品多国价格与定价模板">
+      <div class="price-drawer-head">
+        <div>
+          <div style="font-size:15px;font-weight:700;" id="drawerSkuTitle">设置价格 · SKU</div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">修改任意国家价格将自动脱离模板转为「单品独立定价」，避免污染全局模板</div>
+        </div>
+        <button onclick="closeSkuPriceDrawer()" style="font-size:18px;color:var(--text-muted);background:none;border:none;cursor:pointer;">✕</button>
+      </div>
+      <div class="price-drawer-body">
+        <div style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <label style="display:block;font-size:11px;color:var(--text-secondary);margin-bottom:4px;">关联定价模板</label>
+            <select id="drawerTemplateSelect" class="inline-price-input" style="width:100%;text-align:left;" onchange="applyTemplateToDraft(this.value)">
+              <option value="global-std">全球标准汇率模板 (基准 × 实时汇率)</option>
+              <option value="sea-local">东南亚/新兴市场本地化模板 (-15% 购买力)</option>
+              <option value="tier1-psych">日韩/欧美心理尾数模板 (.99 / 整百)</option>
+              <option value="custom">已脱离模板 · 单品独立定价</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;color:var(--text-secondary);margin-bottom:4px;">默认基准价 (USD)</label>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input id="drawerBaseUsd" class="inline-price-input num" style="flex:1;text-align:left;" value="9.99" onchange="recalcDraftFromBase()" />
+              <button class="btn btn-outline" style="padding:5px 10px;font-size:11px;" onclick="recalcDraftFromBase(true)">↻ 更新汇率</button>
+            </div>
+          </div>
+        </div>
+        <table style="width:100%;">
+          <thead>
+            <tr>
+              <th>国家 / 地区</th>
+              <th>本地价格（悬停显示 ✎ 编辑）</th>
+              <th>含税 VAT 拆解</th>
+              <th>定价来源</th>
+            </tr>
+          </thead>
+          <tbody id="drawerCountryRows"></tbody>
+        </table>
+      </div>
+      <div class="price-drawer-foot">
+        <span id="drawerStateHint" style="font-size:11.5px;color:var(--brand);font-weight:600;">● 模板继承中</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline" onclick="closeSkuPriceDrawer()">放弃更改</button>
+          <button class="btn btn-primary" onclick="saveSkuPriceDrawer()">应用价格并同步商城</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="drawerToast" class="drawer-toast"></div>
+
+  <script>
+    // Navigation
+    const titles = {
+      dashboard: '经营工作台',
+      pricing: '定价模板与全球税费引擎',
+      transactions: '交易流水与金融级对账',
+      settlement: '平台结算账单',
+      apps: '所有应用与商品管理',
+      builder: '低代码游戏商城建站器 2.0'
+    };
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + id).classList.add('active');
+      document.querySelectorAll('.sidebar .nav-item').forEach(el => el.classList.remove('active'));
+      const targetBtn = document.querySelector('.sidebar .nav-item[data-tab="' + id + '"]') || btn;
+      if (targetBtn) targetBtn.classList.add('active');
+      document.getElementById('pageTitle').innerText = titles[id];
+    }
+
+    // Sandbox Mode Toggle (Syncs KPIs, Chart, Settlement & Transactions)
+    let isSandbox = false;
+    function toggleSandbox() {
+      isSandbox = !isSandbox;
+      document.getElementById('sandboxSwitch').classList.toggle('on', isSandbox);
+      document.getElementById('sandboxBanner').classList.toggle('visible', isSandbox);
+      document.getElementById('envDot').className = 'dot ' + (isSandbox ? 'dot-sandbox' : 'dot-live');
+      document.getElementById('envText').innerText = isSandbox ? 'Sandbox 沙盒测试' : 'Live 生产环境';
+      document.getElementById('kpi-gmv').innerText = isSandbox ? '$4,210.00' : '$128,450.00';
+      document.getElementById('kpi-net').innerText = isSandbox ? '$3,890.00' : '$114,892.50';
+      document.getElementById('kpi-cvr').innerText = isSandbox ? '98.0%' : '84.6%';
+      document.getElementById('kpi-risk').innerText = isSandbox ? '0 笔 (模拟)' : '12 笔';
+
+      // Sync Chart & Settlement
+      document.getElementById('dashChartBadge').innerText = isSandbox
+        ? 'Sandbox 模拟流水 · 无真实资金结算'
+        : '已绕过渠道 30% 抽成，本周多留存 $38,535';
+      if (typeof renderDashChart === 'function') renderDashChart();
+      document.getElementById('settle-avail').innerText = isSandbox ? '$0.00 (沙盒)' : '$42,680.40';
+      document.getElementById('settle-avail-meta').innerText = isSandbox ? '沙盒环境不触发真实银行打款' : '最近结算：2026-11-20 · Wire Transfer';
+      document.getElementById('settle-pend').innerText = isSandbox ? '$3,890.00 (模拟)' : '$18,920.00';
+      document.getElementById('settle-pend-meta').innerText = isSandbox ? '模拟清算池，随时可重置' : '预计释放日：2026-11-28';
+
+      selectedTxIdx = 0;
+      renderTransactions();
+      renderSettlements();
+    }
+
+    // Pricing Engine
+    const countries = [
+      { code: 'JP', name: '🇯🇵 日本', currency: 'JPY', symbol: '¥', rate: 152.4, tax: 0.10, roundUnit: 100, locked: false, customVal: null },
+      { code: 'GB', name: '🇬🇧 英国', currency: 'GBP', symbol: '£', rate: 0.79, tax: 0.20, roundUnit: 0.99, locked: false, customVal: null },
+      { code: 'DE', name: '🇩🇪 德国', currency: 'EUR', symbol: '€', rate: 0.92, tax: 0.19, roundUnit: 0.99, locked: false, customVal: null },
+      { code: 'ID', name: '🇮🇩 印尼', currency: 'IDR', symbol: 'Rp', rate: 15850, tax: 0.11, roundUnit: 1000, locked: true, customVal: 1599000 },
+      { code: 'BR', name: '🇧🇷 巴西', currency: 'BRL', symbol: 'R$', rate: 5.75, tax: 0.12, roundUnit: 0.90, locked: false, customVal: null }
+    ];
+
+    let editingCountryIdx = null;
+    let cancellingCountryEdit = false;
+
+    function recalcPricing() {
+      const baseUsd = parseFloat(document.getElementById('baseUsdInput').value) || 0;
+      const useRound = document.getElementById('psychRound').checked;
+      const tbody = document.getElementById('pricingTableBody');
+      tbody.innerHTML = '';
+
+      countries.forEach((c, idx) => {
+        let localPrice;
+        if (c.locked && c.customVal !== null) {
+          localPrice = c.customVal;
+        } else {
+          const raw = baseUsd * c.rate;
+          if (useRound) {
+            localPrice = c.roundUnit >= 100
+              ? Math.round(raw / c.roundUnit) * c.roundUnit
+              : Math.floor(raw) + c.roundUnit;
+          } else {
+            localPrice = Number(raw.toFixed(c.roundUnit >= 100 ? 0 : 2));
+          }
+        }
+        const taxLocal = localPrice - (localPrice / (1 + c.tax));
+        const netUsd = (localPrice - taxLocal) / c.rate;
+        const formattedPrice = localPrice.toLocaleString('en-US', { maximumFractionDigits: c.roundUnit >= 100 ? 0 : 2 });
+        const isEditing = editingCountryIdx === idx;
+
+        const priceCellHtml = isEditing
+          ? `<div class="price-editing-box">
+               <div style="display:inline-flex;align-items:center;gap:4px;">
+                 <span style="color:var(--text-muted);">${c.symbol}</span>
+                 <input id="inlinePriceInput_${idx}" class="inline-price-input num" type="text" inputmode="decimal" value="${localPrice}"
+                   onkeydown="handleInlinePriceKey(event, ${idx}, ${localPrice})"
+                   onblur="commitInlinePriceEdit(${idx}, this.value, ${localPrice})" />
+               </div>
+               <div class="price-compare-hint num">当前生效: ${c.symbol}${formattedPrice} · Enter确认 / Esc取消</div>
+             </div>`
+          : `<div class="price-cell-wrap" title="点击修改 ${c.name} 玩家实付价" onclick="startInlinePriceEdit(${idx})">
+               <span class="price-readonly-val num">${c.symbol}${formattedPrice}</span>
+               <span class="price-edit-pencil" aria-hidden="true">✎</span>
+             </div>`;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="font-weight:600;">${c.name}</td>
+          <td>${c.currency}</td>
+          <td class="num">1 USD = ${c.rate}</td>
+          <td class="num">${(c.tax * 100).toFixed(0)}%</td>
+          <td style="text-align:right;">${priceCellHtml}</td>
+          <td class="num" style="text-align:right;color:var(--text-secondary);">${c.symbol}${taxLocal.toLocaleString('en-US', {maximumFractionDigits: c.roundUnit >= 100 ? 0 : 2})}</td>
+          <td class="num" style="text-align:right;font-weight:700;color:var(--success);">$${netUsd.toFixed(2)}</td>
+          <td>
+            ${c.locked
+              ? `<span class="pill pill-warning">人工锁定</span><button type="button" class="price-unlock-btn" onclick="unlockCustomPrice(${idx})">↺ 恢复自动</button>`
+              : '<span class="pill pill-brand">汇率自动</span>'}
+          </td>
+        `;
+        tbody.appendChild(tr);
+
+        if (isEditing) {
+          const inp = document.getElementById('inlinePriceInput_' + idx);
+          if (inp) {
+            setTimeout(() => { inp.focus(); inp.select(); }, 0);
+          }
+        }
+      });
+    }
+
+    function startInlinePriceEdit(idx) {
+      editingCountryIdx = idx;
+      cancellingCountryEdit = false;
+      recalcPricing();
+    }
+
+    function handleInlinePriceKey(e, idx, prevVal) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        e.target.blur();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        cancellingCountryEdit = true;
+        editingCountryIdx = null;
+        recalcPricing();
+      }
+    }
+
+    function commitInlinePriceEdit(idx, rawVal, prevVal) {
+      if (cancellingCountryEdit) {
+        cancellingCountryEdit = false;
+        return;
+      }
+      editingCountryIdx = null;
+      const trimmed = String(rawVal).trim();
+      const parsed = Number(trimmed);
+      const c = countries[idx];
+      if (!trimmed || Number.isNaN(parsed) || parsed <= 0) {
+        recalcPricing();
+        if (typeof showDrawerToast === 'function') {
+          showDrawerToast(`非法价格输入：已自动回滚至原值 ${c.symbol}${prevVal}`, 'error');
+        }
+        return;
+      }
+      if (parsed === prevVal) {
+        recalcPricing();
+        return;
+      }
+      const oldLocked = c.locked;
+      const oldCustom = c.customVal;
+      c.locked = true;
+      c.customVal = parsed;
+      recalcPricing();
+      renderBuilderSkus();
+      if (typeof showDrawerToast === 'function') {
+        showDrawerToast(`已锁定 ${c.name} 实付价为 ${c.symbol}${parsed}`, 'success', () => {
+          c.locked = oldLocked;
+          c.customVal = oldCustom;
+          recalcPricing();
+          renderBuilderSkus();
+        });
+      }
+    }
+
+    function unlockCustomPrice(idx) {
+      countries[idx].locked = false;
+      countries[idx].customVal = null;
+      recalcPricing();
+      renderBuilderSkus();
+    }
+
+    // Transactions & Settlement Detail (Live + Sandbox Isolated Lists, with FX & Card Risk)
+    const liveTxs = [
+      {
+        id: 'TX-838575986', app: 'Last Empire', country: '🇯🇵 日本 · PayPay', currency: 'JPY', localPaid: '¥15,200',
+        fxRate: '1 USD = 152.40 JPY', usdGross: 99.74, fee: 3.19, tax: 9.07, netUsd: 87.48,
+        status: '已完成', pill: 'pill-success', player: 'UID: 7UWVA3YL', sku: '6480 钻石首充双倍包',
+        webhook: '200 OK (142ms) · 道具已发放', time: '2026-11-25 19:42:10',
+        cardMask: 'PayPay Wallet · •••• 8821', fingerprint: 'fp_jp_paypay_91a8c2', issuer: 'PayPay Corporation (Tokyo)', origin: '日本 (JP)'
+      },
+      {
+        id: 'TX-838575941', app: 'Last Empire', country: '🇮🇩 印尼 · DANA', currency: 'IDR', localPaid: 'Rp 1,599,000',
+        fxRate: '1 USD = 15,850 IDR', usdGross: 100.88, fee: 4.54, tax: 10.00, netUsd: 86.34,
+        status: '已完成', pill: 'pill-success', player: 'UID: 9KLM21XP', sku: '6480 钻石首充双倍包',
+        webhook: '200 OK (188ms) · 道具已发放', time: '2026-11-25 19:38:04',
+        cardMask: 'DANA eWallet · •••• 4410', fingerprint: 'fp_id_dana_37f0b1', issuer: 'PT Espay Debit Indonesia', origin: '印度尼西亚 (ID)'
+      },
+      {
+        id: 'TX-838575890', app: 'Stellar Odyssey', country: '🇧🇷 巴西 · PIX', currency: 'BRL', localPaid: 'R$ 114.90',
+        fxRate: '1 USD = 5.75 BRL', usdGross: 19.98, fee: 0.70, tax: 2.14, netUsd: 17.14,
+        status: '发货重试中', pill: 'pill-warning', player: 'UID: 3PLQ88ZA', sku: '黄金指挥官月卡',
+        webhook: '504 Timeout · 自动第2次重试中', time: '2026-11-25 19:31:55',
+        cardMask: 'PIX Instant · •••• 1094', fingerprint: 'fp_br_pix_77c4e9', issuer: 'Banco Central do Brasil (PIX)', origin: '巴西 (BR)'
+      }
+    ];
+    const sandboxTxs = [
+      {
+        id: 'SBX-10092831', app: 'Last Empire', country: '🇯🇵 日本 · 沙盒测试卡', currency: 'JPY', localPaid: '¥15,200',
+        fxRate: '1 USD = 152.40 JPY (Mock)', usdGross: 99.74, fee: 0.00, tax: 9.07, netUsd: 90.67,
+        status: '沙盒成功', pill: 'pill-warning', player: 'UID: TEST_001', sku: '6480 钻石首充双倍包',
+        webhook: '200 OK (Mock) · 模拟回调成功', time: '2026-11-26 11:20:05',
+        cardMask: 'Visa Test · •••• 4242', fingerprint: 'fp_sbx_visa_0001', issuer: 'KOP Sandbox Issuing Bank', origin: '沙盒模拟 (JP)'
+      }
+    ];
+
+    let selectedTxIdx = 0;
+    function getFilteredTxs() {
+      const base = isSandbox ? sandboxTxs : liveTxs;
+      const appF = document.getElementById('txAppFilter') ? document.getElementById('txAppFilter').value : 'all';
+      const statusF = document.getElementById('txStatusFilter') ? document.getElementById('txStatusFilter').value : 'all';
+      return base.filter(tx => {
+        const okApp = appF === 'all' || tx.app === appF;
+        const okSt = statusF === 'all' || tx.status === statusF;
+        return okApp && okSt;
+      });
+    }
+
+    function openCurrencyBreakdownModal() {
+      const list = getFilteredTxs();
+      const map = {};
+      list.forEach(tx => {
+        const c = tx.currency || 'USD';
+        if (!map[c]) map[c] = { count: 0, gross: 0, net: 0 };
+        map[c].count += 1;
+        map[c].gross += tx.usdGross;
+        map[c].net += tx.netUsd;
+      });
+      const rows = Object.entries(map).map(([c, v]) => `
+        <tr>
+          <td style="font-weight:700;">${c}</td>
+          <td class="num">${v.count} 笔</td>
+          <td class="num">$${v.gross.toFixed(2)}</td>
+          <td class="num" style="color:#10B981;font-weight:700;">$${v.net.toFixed(2)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" style="text-align:center;color:#94A3B8;">当前筛选无数据</td></tr>';
+
+      openKopModal(`
+        <div style="padding:16px 20px;border-bottom:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:15px;font-weight:700;">多币种结算细分列表</h3>
+          <button onclick="closeKopModal()" style="font-size:16px;color:#64748B;">✕</button>
+        </div>
+        <div style="padding:16px 20px;">
+          <table>
+            <thead><tr><th>交易币种</th><th>笔数</th><th>支付总额 (USD)</th><th>净收入 (USD)</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `);
+    }
+
+    function renderTransactions() {
+      const activeList = getFilteredTxs();
+      // Update 4-card self-consistent financial overview
+      const sumGross = activeList.reduce((s, t) => s + t.usdGross, 0);
+      const sumFee = activeList.reduce((s, t) => s + t.fee, 0);
+      const sumTax = activeList.reduce((s, t) => s + t.tax, 0);
+      const sumNet = activeList.reduce((s, t) => s + t.netUsd, 0);
+      document.getElementById('txSumGross').innerText = '$' + sumGross.toFixed(2);
+      document.getElementById('txSumFee').innerText = '-$' + sumFee.toFixed(2);
+      document.getElementById('txSumTax').innerText = '-$' + sumTax.toFixed(2);
+      document.getElementById('txSumNet').innerText = '$' + sumNet.toFixed(2);
+
+      const tbody = document.getElementById('txTableBody');
+      tbody.innerHTML = '';
+      if (!activeList.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">当前筛选条件下暂无交易记录</td></tr>';
+        document.getElementById('txDetailPanel').innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px 0;">暂无选中订单</div>';
+        return;
+      }
+      if (selectedTxIdx >= activeList.length) selectedTxIdx = 0;
+
+      activeList.forEach((tx, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = 'tx-row' + (idx === selectedTxIdx ? ' selected' : '');
+        tr.onclick = () => { selectedTxIdx = idx; renderTransactions(); };
+        tr.innerHTML = `
+          <td class="num" style="font-weight:600;color:var(--brand);">${tx.id}</td>
+          <td>${tx.country}</td>
+          <td class="num">${tx.localPaid}</td>
+          <td class="num" style="font-weight:600;">$${tx.netUsd.toFixed(2)}</td>
+          <td><span class="pill ${tx.pill}">${tx.status}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const cur = activeList[selectedTxIdx] || activeList[0];
+      document.getElementById('txDetailPanel').innerHTML = `
+        <div class="card-header">
+          <div>
+            <div class="card-title">订单对账与全链路追踪</div>
+            <div class="card-sub num">${cur.id} · ${cur.time}</div>
+          </div>
+          <span class="pill ${cur.pill}">${cur.status}</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">
+          购买玩家：<strong>${cur.player}</strong> ｜ 应用：<strong>${cur.app}</strong> ｜ 商品：<strong>${cur.sku}</strong>
+        </div>
+        <div class="breakdown-box">
+          <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">金融级资金拆解与汇率换算 (USD 折算)</div>
+          <div class="bd-row"><span>玩家实付总额 (${cur.localPaid})</span><span class="num">$${cur.usdGross.toFixed(2)}</span></div>
+          <div class="bd-row"><span>付款汇率</span><span class="num">${cur.fxRate}</span></div>
+          <div class="bd-row"><span>本地支付渠道手续费</span><span class="num" style="color:var(--danger);">-$${cur.fee.toFixed(2)}</span></div>
+          <div class="bd-row"><span>当地代扣代缴税费 (VAT/GST)</span><span class="num" style="color:var(--danger);">-$${cur.tax.toFixed(2)}</span></div>
+          <div class="bd-row total"><span>商户最终结算净额</span><span class="num" style="color:var(--success);">$${cur.netUsd.toFixed(2)}</span></div>
+        </div>
+        <div class="breakdown-box" style="margin-top:10px;">
+          <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">支付方式与发卡行风控信息</div>
+          <div class="bd-row"><span>卡号 / 账号</span><span class="num">${cur.cardMask}</span></div>
+          <div class="bd-row"><span>设备与卡指纹</span><span class="num">${cur.fingerprint}</span></div>
+          <div class="bd-row"><span>发卡机构 / 通道</span><span>${cur.issuer}</span></div>
+          <div class="bd-row"><span>发卡原国家 / 地区</span><span>${cur.origin}</span></div>
+        </div>
+        <div class="timeline">
+          <div class="tl-item"><span class="tl-dot"></span><div style="font-weight:600;">1. 玩家发起支付</div><div style="font-size:11px;color:var(--text-muted);">收银台创建订单并路由至 ${cur.country}</div></div>
+          <div class="tl-item"><span class="tl-dot"></span><div style="font-weight:600;">2. 风控与资金扣款成功</div><div style="font-size:11px;color:var(--text-muted);">3DS / 通道验签通过，资金进入 KOP 清算池</div></div>
+          <div class="tl-item"><span class="tl-dot ${cur.pill === 'pill-warning' ? 'warn' : ''}"></span><div style="font-weight:600;">3. 游戏服道具回调 (Webhook)</div><div style="font-size:11px;color:var(--text-muted);">${cur.webhook}</div></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline" style="flex:1;justify-content:center;" onclick="alert('已手动触发 Webhook 重试！')">重发发货回调</button>
+          <button class="btn btn-outline" style="flex:1;justify-content:center;color:var(--danger);" onclick="alert('退款确认弹窗：将按原路退回 ${cur.localPaid}')">发起原路退款</button>
+        </div>
+      `;
+    }
+
+    // Settlement Bills (Merchant Payouts)
+    const settlementBills = [
+      { period: '2026.11 (T+7 本期)', year: '2026', amount: 42680.40, currency: 'USD', payee: '北京龙创悦动网络科技有限公司', created: '2026-11-25', status: '未出账', pill: 'background:#F1F5F9;color:#475569;' },
+      { period: '2026.10 月度结算单', year: '2026', amount: 118420.50, currency: 'USD', payee: '北京龙创悦动网络科技有限公司', created: '2026-11-05', status: '待结算', pill: 'background:#FFFBEB;color:#B45309;' },
+      { period: '2026.09 月度结算单', year: '2026', amount: 124510.20, currency: 'USD', payee: '北京龙创悦动网络科技有限公司', created: '2026-10-05', status: '已结算', pill: 'background:#ECFDF5;color:#047857;' },
+      { period: '2025.12 月度结算单', year: '2025', amount: 106420.20, currency: 'USD', payee: '北京龙创悦动网络科技有限公司', created: '2026-01-05', status: '已结算', pill: 'background:#ECFDF5;color:#047857;' }
+    ];
+
+    function renderSettlements() {
+      const tbody = document.getElementById('settlementTableBody');
+      if (!tbody) return;
+      if (isSandbox) {
+        document.getElementById('settleTotalPaid').innerText = '$0.00 (沙盒无打款)';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:28px;">Sandbox 沙盒测试环境下不生成真实结算打款账单，请切回 Live 生产环境查看。</td></tr>';
+        return;
+      }
+      const yr = document.getElementById('settleYearFilter').value;
+      const st = document.getElementById('settleStatusFilter').value;
+      const list = settlementBills.filter(b => (yr === 'all' || b.year === yr) && (st === 'all' || b.status === st));
+      const paidSum = list.filter(b => b.status === '已结算').reduce((s, b) => s + b.amount, 0);
+      document.getElementById('settleTotalPaid').innerText = '$' + paidSum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      tbody.innerHTML = list.map(b => `
+        <tr>
+          <td style="font-weight:600;">${b.period}</td>
+          <td class="num" style="text-align:right;font-weight:700;">$${b.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+          <td>${b.currency}</td>
+          <td>${b.payee}</td>
+          <td class="num" style="color:var(--text-secondary);">${b.created}</td>
+          <td><span class="pill" style="${b.pill}">${b.status}</span></td>
+          <td style="text-align:right;">
+            ${b.status === '未出账' ? '<span style="color:var(--text-muted);">—</span>' : `<button class="btn btn-outline" style="padding:4px 10px;" onclick="alert('已导出结算账单：${b.period}')">导出账单</button>`}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Shared App SKU Inventory (Syncs Console -> Builder Store Module)
+    const builderSkus = [
+      { id: 'SKU-9003', name: 'Lvl.1 远征勋章补给', desc: '含基础加速道具与 300 钻石，每日限购 1 次', type: '虚拟物品', category: '资源补给', usd: 4.99, hot: 3, tag: '+10% 钻石' },
+      { id: 'SKU-9012', name: '黄金指挥官月卡', desc: '连续 30 天每日领取体力与 VIP 积分', type: '捆绑包', category: '月卡特权', usd: 19.99, hot: 1, tag: '最受欢迎' },
+      { id: 'SKU-9031', name: '星际战舰进阶礼盒', desc: '含稀有涂装碎片与 3280 钻石直充', type: '捆绑包', category: '热销礼包', usd: 49.99, hot: 4, tag: '限时 8 折' },
+      { id: 'SKU-9045', name: '6480 钻石首充双倍', desc: '官网直充专享，额外加赠 648 绑定钻石', type: '虚拟货币及套餐', category: '热销礼包', usd: 99.99, hot: 2, tag: '首充双倍' }
+    ];
+
+    // Apps Inventory & Management
+    const appsList = [
+      { id: '231532', name: 'Last Empire : War Z', status: '商城已发布', pill: 'pill-success', meta: '已上线 · 近7日 GMV $128,450', currency: 'USD', useMedal: true },
+      { id: '231890', name: 'Stellar Odyssey', status: '沙盒测试', pill: 'pill-warning', meta: '联调中 · Webhook 已配置', currency: 'USD', useMedal: false }
+    ];
+
+    function renderAppsList() {
+      const grid = document.getElementById('appsGrid');
+      if (!grid) return;
+      grid.innerHTML = appsList.map((app, idx) => `
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div style="display:flex;gap:12px;align-items:center;">
+              ${app.useMedal
+                ? `<img src="assets/medal.png" alt="${app.name}" style="width:48px;height:48px;border-radius:10px;background:#1E2230;padding:4px;object-fit:contain;" />`
+                : `<div style="width:48px;height:48px;border-radius:10px;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:800;">${app.name.slice(0,2).toUpperCase()}</div>`}
+              <div>
+                <div style="font-weight:700;font-size:15px;">${app.name}</div>
+                <div style="font-size:12px;color:var(--text-muted);" class="num">App ID: ${app.id} · ${app.currency}</div>
+              </div>
+            </div>
+            <span class="pill ${app.pill}">${app.status}</span>
+          </div>
+          <div style="display:flex;gap:16px;font-size:12px;color:var(--text-secondary);background:var(--bg-subtle);padding:10px 12px;border-radius:6px;">
+            <span>虚拟物品：<strong class="num">${idx === 0 ? builderSkus.length : 6}</strong> 个</span>
+            <span>${app.meta}</span>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:auto;">
+            <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="openAppDetail(${idx})">管理商品与配置</button>
+            <button class="btn btn-outline" onclick="switchTab('builder', document.querySelectorAll('.sidebar .nav-item')[4]);selectBuilderModule('store', document.querySelectorAll('.b-left .tree-item')[4])">前往建站器</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openCreateAppModal() {
+      const randId = String(Math.floor(232000 + Math.random() * 60000));
+      openKopModal(`
+        <div style="padding:18px 22px;border-bottom:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:15px;font-weight:700;">+ 创建新应用 (Game / App)</h3>
+          <button onclick="closeKopModal()" style="font-size:16px;color:#64748B;">✕</button>
+        </div>
+        <div style="padding:20px 22px;display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <label style="display:block;font-size:12px;color:#475569;margin-bottom:4px;">游戏 / 应用名称 *</label>
+            <input id="createAppName" class="inline-price-input" style="width:100%;text-align:left;" placeholder="例如：Cyber Frontiers" value="Cyber Frontiers" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label style="display:block;font-size:12px;color:#475569;margin-bottom:4px;">应用 ID (自动生成)</label>
+              <input id="createAppId" class="inline-price-input num" style="width:100%;text-align:left;background:#F8FAFC;" value="${randId}" />
+            </div>
+            <div>
+              <label style="display:block;font-size:12px;color:#475569;margin-bottom:4px;">默认结算币种</label>
+              <select id="createAppCur" class="inline-price-input" style="width:100%;text-align:left;">
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="JPY">JPY (¥)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;color:#475569;margin-bottom:4px;">初始环境</label>
+            <select id="createAppEnv" class="inline-price-input" style="width:100%;text-align:left;">
+              <option value="沙盒测试">Sandbox 沙盒测试（推荐先联调 Webhook）</option>
+              <option value="待上线">Live 生产环境</option>
+            </select>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;padding-top:12px;border-top:1px solid #E2E8F0;">
+            <button class="btn btn-outline" onclick="closeKopModal()">取消</button>
+            <button class="btn btn-primary" onclick="submitCreateApp()">确认创建应用</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function submitCreateApp() {
+      const name = document.getElementById('createAppName').value.trim() || 'New Game App';
+      const id = document.getElementById('createAppId').value.trim() || '239901';
+      const currency = document.getElementById('createAppCur').value;
+      const status = document.getElementById('createAppEnv').value;
+      appsList.unshift({
+        id, name, status,
+        pill: status === '沙盒测试' ? 'pill-warning' : 'pill-brand',
+        meta: '新建应用 · 待配置 Webhook',
+        currency,
+        useMedal: false
+      });
+      closeKopModal();
+      renderAppsList();
+    }
+
+    function openAppDetail(idx = 0) {
+      const app = appsList[idx] || appsList[0];
+      document.getElementById('detailAppName').innerText = app.name;
+      document.getElementById('detailAppId').innerText = 'ID: ' + app.id;
+      document.getElementById('webhookAppIdField').value = app.id;
+      document.getElementById('appsListView').style.display = 'none';
+      document.getElementById('appDetailView').style.display = 'block';
+      switchAppSubTab('items', document.getElementById('subNavItems'));
+      renderAppItems();
+    }
+    function switchAppSubTab(tab, el) {
+      document.querySelectorAll('#appDetailView .nav-item').forEach(i => i.classList.remove('active'));
+      if (el) el.classList.add('active');
+      document.getElementById('appWebhooksPanel').style.display = tab === 'webhooks' ? 'block' : 'none';
+      document.getElementById('appVirtualItemsPanel').style.display = tab === 'items' ? 'flex' : 'none';
+    }
+    function backToAppsList() {
+      document.getElementById('appDetailView').style.display = 'none';
+      document.getElementById('appsListView').style.display = 'block';
+      renderAppsList();
+    }
+    const pricingTemplates = {
+      'global-std': { name: '全球标准汇率模板', factor: 1.0 },
+      'sea-local': { name: '东南亚本地化模板 (-15%)', factor: 0.85 },
+      'tier1-psych': { name: '心理尾数模板 (.99/整百)', factor: 1.0, psych: true },
+      'custom': { name: '单品独立定价', factor: 1.0 }
+    };
+
+    const countryConfigs = [
+      { code: 'JP', label: '🇯🇵 日本', cur: 'JPY', symbol: '¥', rate: 152.4, vat: 0.10, fixed: 0 },
+      { code: 'ID', label: '🇮🇩 印尼', cur: 'IDR', symbol: 'Rp ', rate: 15850, vat: 0.11, fixed: 0 },
+      { code: 'UA', label: '🇺🇦 乌克兰', cur: 'UAH', symbol: 'UAH ', rate: 41.2, vat: 0.20, fixed: 0 },
+      { code: 'US', label: '🇺🇸 美国', cur: 'USD', symbol: '$', rate: 1.0, vat: 0.00, fixed: 2 }
+    ];
+
+    builderSkus.forEach(s => {
+      if (s.active === undefined) s.active = true;
+      if (!s.templateId) s.templateId = 'global-std';
+      if (!s.countryPrices) s.countryPrices = {};
+    });
+
+    function showDrawerToast(msg, type = 'error', undoFn = null) {
+      const el = document.getElementById('drawerToast');
+      el.className = 'drawer-toast ' + type;
+      if (undoFn) {
+        window._pendingUndoFn = undoFn;
+        el.innerHTML = `${msg} <button onclick="window._pendingUndoFn();document.getElementById('drawerToast').className='drawer-toast';" style="margin-left:8px;background:none;border:none;color:var(--brand);font-weight:700;text-decoration:underline;cursor:pointer;">撤销</button>`;
+      } else {
+        el.innerText = msg;
+      }
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.className = 'drawer-toast'; }, 3800);
+    }
+
+    const categoriesList = [
+      { id: '0001', name: '热销礼包', active: true },
+      { id: '0002', name: '资源补给', active: true },
+      { id: '0003', name: '月卡特权', active: true }
+    ];
+
+    function switchSkuViewTab(tab) {
+      document.getElementById('tabBtnSkuList').classList.toggle('active', tab === 'list');
+      document.getElementById('tabBtnSkuCat').classList.toggle('active', tab === 'cat');
+      document.getElementById('skuListSubView').style.display = tab === 'list' ? 'flex' : 'none';
+      document.getElementById('skuCatSubView').style.display = tab === 'cat' ? 'block' : 'none';
+      if (tab === 'cat') renderCategoriesTable();
+    }
+
+    function syncCategorySelects() {
+      const sel = document.getElementById('newSkuCategory');
+      if (!sel) return;
+      const curVal = sel.value;
+      sel.innerHTML = categoriesList.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+      if (categoriesList.some(c => c.name === curVal)) sel.value = curVal;
+    }
+
+    function renderCategoriesTable() {
+      const tbody = document.getElementById('categoriesTableBody');
+      if (!tbody) return;
+      const kw = (document.getElementById('catSearchInput')?.value || '').trim().toLowerCase();
+      const list = categoriesList.filter(c => !kw || c.id.toLowerCase().includes(kw) || c.name.toLowerCase().includes(kw));
+      tbody.innerHTML = list.length ? list.map((cat, idx) => {
+        const count = builderSkus.filter(s => s.category === cat.name).length;
+        return `
+          <tr>
+            <td class="num">${idx + 1}</td>
+            <td style="font-weight:600;">${cat.name}</td>
+            <td class="num" style="color:var(--text-secondary);">${cat.id}</td>
+            <td class="num" style="font-weight:700;">${count}</td>
+            <td>
+              <label class="b2b-switch-wrap" onclick="toggleCategoryActive('${cat.id}')">
+                <span class="b2b-switch ${cat.active ? 'on' : ''}"></span>
+                <span class="b2b-switch-lbl">${cat.active ? '有效' : '无效'}</span>
+              </label>
+            </td>
+            <td style="text-align:right;">
+              <button class="btn btn-outline" style="padding:3px 9px;font-size:11px;margin-right:4px;" onclick="openCreateCategoryModal('${cat.id}')">编辑</button>
+              <button class="btn btn-outline" style="padding:3px 9px;font-size:11px;color:#DC2626;border-color:#FECACA;" onclick="deleteCategory('${cat.id}')">删除</button>
+            </td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">未找到匹配的商品分类</td></tr>';
+    }
+
+    function toggleCategoryActive(catId) {
+      const cat = categoriesList.find(c => c.id === catId);
+      if (!cat) return;
+      const prev = cat.active;
+      cat.active = !cat.active;
+      renderCategoriesTable();
+      renderBuilderSkus();
+      if (!cat.active) {
+        showDrawerToast(`已停用分类「${cat.name}」，商城已隐藏关联商品`, 'error', () => {
+          cat.active = prev;
+          renderCategoriesTable();
+          renderBuilderSkus();
+        });
+      } else {
+        showDrawerToast(`已启用分类「${cat.name}」`, 'success');
+      }
+    }
+
+    function openCreateCategoryModal(editId = null) {
+      const existing = editId ? categoriesList.find(c => c.id === editId) : null;
+      const nextId = existing ? existing.id : String(categoriesList.length + 1).padStart(4, '0');
+      openKopModal(`
+        <div style="padding:18px 22px;border-bottom:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:15px;font-weight:700;">${existing ? '编辑商品分类' : '+ 新建商品分类'}</h3>
+          <button onclick="closeKopModal()" style="font-size:16px;color:#64748B;">✕</button>
+        </div>
+        <div style="padding:20px 22px;display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <label style="display:block;font-size:12px;color:#475569;margin-bottom:4px;">分类名称 *</label>
+            <input id="modalCatName" class="inline-price-input" style="width:100%;text-align:left;" placeholder="例如：周年庆限定" value="${existing ? existing.name : ''}" />
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;color:#475569;margin-bottom:4px;">分类 ID</label>
+            <input id="modalCatId" class="inline-price-input num" style="width:100%;text-align:left;background:#F8FAFC;" value="${nextId}" ${existing ? 'readonly' : ''} />
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;padding-top:12px;border-top:1px solid #E2E8F0;">
+            <button class="btn btn-outline" onclick="closeKopModal()">取消</button>
+            <button class="btn btn-primary" onclick="submitCategoryModal('${existing ? existing.id : ''}')">保存分类</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function submitCategoryModal(editId) {
+      const name = document.getElementById('modalCatName').value.trim();
+      const id = document.getElementById('modalCatId').value.trim();
+      if (!name) { showDrawerToast('分类名称不能为空', 'error'); return; }
+      if (editId) {
+        const cat = categoriesList.find(c => c.id === editId);
+        if (cat) {
+          const oldName = cat.name;
+          cat.name = name;
+          builderSkus.forEach(s => { if (s.category === oldName) s.category = name; });
+        }
+      } else {
+        categoriesList.push({ id: id || '0004', name, active: true });
+      }
+      closeKopModal();
+      syncCategorySelects();
+      renderCategoriesTable();
+      renderAppItems();
+      renderBuilderSkus();
+      showDrawerToast(`已保存分类「${name}」`, 'success');
+    }
+
+    function deleteCategory(catId) {
+      const idx = categoriesList.findIndex(c => c.id === catId);
+      if (idx === -1) return;
+      const cat = categoriesList[idx];
+      const count = builderSkus.filter(s => s.category === cat.name).length;
+      if (count > 0) {
+        showDrawerToast(`防呆拦截：「${cat.name}」下仍有 ${count} 个商品，请先迁移或解绑后再删除`, 'error');
+        return;
+      }
+      categoriesList.splice(idx, 1);
+      syncCategorySelects();
+      renderCategoriesTable();
+      showDrawerToast(`已删除空分类「${cat.name}」`, 'success');
+    }
+
+    function renderAppItems() {
+      const tbody = document.getElementById('appItemsTableBody');
+      const kw = (document.getElementById('skuSearchInput')?.value || '').trim().toLowerCase();
+      const list = builderSkus.filter(i => !kw || i.id.toLowerCase().includes(kw) || i.name.toLowerCase().includes(kw));
+      tbody.innerHTML = list.length ? list.map(item => {
+        const isCustom = item.templateId === 'custom';
+        const tplName = pricingTemplates[item.templateId]?.name || '全球标准汇率模板';
+        return `
+          <tr style="${item.active ? '' : 'opacity:0.55;'}">
+            <td><img src="assets/medal.png" alt="${item.name}" style="width:32px;height:32px;object-fit:contain;border-radius:6px;background:#1E2230;padding:3px;" /></td>
+            <td class="num" style="font-weight:600;color:var(--brand);">${item.id}</td>
+            <td style="font-weight:600;">${item.name}</td>
+            <td><span class="pill pill-brand">${item.type}</span> <span style="font-size:11px;color:var(--text-muted);">${item.category}</span></td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong class="num">$${item.usd.toFixed(2)}</strong>
+                <span class="tpl-badge ${isCustom ? 'overridden' : 'inherited'}" onclick="openSkuPriceDrawer('${item.id}')" title="点击配置国家差异化价格">
+                  ${isCustom ? '⚡ 独立覆写' : '🔗 ' + tplName} ✎
+                </span>
+              </div>
+            </td>
+            <td>
+              <label class="b2b-switch-wrap" onclick="toggleSkuActive('${item.id}')">
+                <span class="b2b-switch ${item.active ? 'on' : ''}"></span>
+                <span class="b2b-switch-lbl">${item.active ? '有效' : '无效'}</span>
+              </label>
+            </td>
+            <td style="text-align:right;">
+              <button class="btn btn-outline" style="padding:4px 10px;font-size:11px;" onclick="openSkuPriceDrawer('${item.id}')">设置价格</button>
+            </td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted);">未找到匹配的虚拟物品，请调整搜索关键词</td></tr>';
+    }
+
+    function toggleSkuActive(skuId) {
+      const sku = builderSkus.find(s => s.id === skuId);
+      if (!sku) return;
+      const prev = sku.active;
+      sku.active = !sku.active;
+      renderAppItems();
+      renderBuilderSkus();
+      if (!sku.active) {
+        showDrawerToast(`已下架「${sku.name}」，建站器商店已同步隐藏`, 'error', () => {
+          sku.active = prev;
+          renderAppItems();
+          renderBuilderSkus();
+        });
+      } else {
+        showDrawerToast(`已上架「${sku.name}」并同步至建站器`, 'success');
+      }
+    }
+
+    let draftSkuId = null, draftTemplateId = 'global-std', draftBaseUsd = 9.99, draftCountries = {};
+    let editingCountryCode = null;
+
+    function computeCountryVal(baseUsd, tplId, cfg) {
+      const tpl = pricingTemplates[tplId] || pricingTemplates['global-std'];
+      let val = baseUsd * cfg.rate * (cfg.code === 'ID' || cfg.code === 'UA' ? tpl.factor : 1.0);
+      if (tpl.psych) {
+        val = cfg.fixed === 0 ? Math.round(val / 100) * 100 : Math.floor(val) + 0.99;
+      } else {
+        val = cfg.fixed === 0 ? Math.round(val) : Number(val.toFixed(2));
+      }
+      return val;
+    }
+
+    function openSkuPriceDrawer(skuId) {
+      const sku = builderSkus.find(s => s.id === skuId);
+      if (!sku) return;
+      draftSkuId = sku.id;
+      draftTemplateId = sku.templateId || 'global-std';
+      draftBaseUsd = sku.usd;
+      editingCountryCode = null;
+      draftCountries = {};
+      countryConfigs.forEach(c => {
+        const saved = sku.countryPrices?.[c.code];
+        draftCountries[c.code] = saved !== undefined ? saved : computeCountryVal(draftBaseUsd, draftTemplateId, c);
+      });
+      document.getElementById('drawerSkuTitle').innerText = `设置多国价格 · ${sku.name} (${sku.id})`;
+      document.getElementById('drawerTemplateSelect').value = draftTemplateId;
+      document.getElementById('drawerBaseUsd').value = draftBaseUsd.toFixed(2);
+      renderDrawerCountries();
+      document.getElementById('skuPriceDrawerBackdrop').classList.add('open');
+    }
+
+    function closeSkuPriceDrawer() {
+      document.getElementById('skuPriceDrawerBackdrop').classList.remove('open');
+    }
+
+    function applyTemplateToDraft(tplId) {
+      draftTemplateId = tplId;
+      if (tplId !== 'custom') {
+        countryConfigs.forEach(c => { draftCountries[c.code] = computeCountryVal(draftBaseUsd, tplId, c); });
+      }
+      renderDrawerCountries();
+    }
+
+    function recalcDraftFromBase(showToastMsg = false) {
+      const parsed = parseFloat(document.getElementById('drawerBaseUsd').value);
+      if (isNaN(parsed) || parsed <= 0) {
+        document.getElementById('drawerBaseUsd').value = draftBaseUsd.toFixed(2);
+        showDrawerToast('基准价必须为大于 0 的数字，已自动回滚原值', 'error');
+        return;
+      }
+      draftBaseUsd = parsed;
+      if (draftTemplateId !== 'custom') {
+        countryConfigs.forEach(c => { draftCountries[c.code] = computeCountryVal(draftBaseUsd, draftTemplateId, c); });
+      }
+      renderDrawerCountries();
+      if (showToastMsg) showDrawerToast('已按最新实时汇率刷新各国本地价格', 'success');
+    }
+
+    function commitCountryEdit(code, rawVal) {
+      const cfg = countryConfigs.find(c => c.code === code);
+      const num = parseFloat(rawVal);
+      if (isNaN(num) || num <= 0) {
+        showDrawerToast(`${cfg.label} 价格无效（须 > 0），已自动回滚至修改前数值`, 'error');
+        editingCountryCode = null;
+        renderDrawerCountries();
+        return;
+      }
+      draftCountries[code] = cfg.fixed === 0 ? Math.round(num) : Number(num.toFixed(2));
+      draftTemplateId = 'custom';
+      document.getElementById('drawerTemplateSelect').value = 'custom';
+      editingCountryCode = null;
+      renderDrawerCountries();
+    }
+
+    function renderDrawerCountries() {
+      const sku = builderSkus.find(s => s.id === draftSkuId);
+      const tbody = document.getElementById('drawerCountryRows');
+      document.getElementById('drawerStateHint').innerText = draftTemplateId === 'custom'
+        ? '⚡ 已脱离模板 · 保存后仅对当前商品生效'
+        : '● 模板继承中 · 随模板策略联动';
+
+      tbody.innerHTML = countryConfigs.map(c => {
+        const val = draftCountries[c.code];
+        const origVal = sku.countryPrices?.[c.code] !== undefined ? sku.countryPrices[c.code] : computeCountryVal(sku.usd, sku.templateId, c);
+        const changed = Math.abs(val - origVal) > 0.001;
+        const vatAmt = c.vat > 0 ? (val * c.vat / (1 + c.vat)).toFixed(c.fixed) : '—';
+        const isEditing = editingCountryCode === c.code;
+        return `
+          <tr class="country-price-row">
+            <td style="font-weight:600;">${c.label} <span style="font-size:11px;color:var(--text-muted);">${c.cur}</span></td>
+            <td class="num">
+              ${isEditing
+                ? `<input autofocus class="inline-price-input num" style="width:120px;border-color:var(--brand);" value="${val}" onblur="commitCountryEdit('${c.code}', this.value)" onkeydown="if(event.key==='Enter')commitCountryEdit('${c.code}', this.value);if(event.key==='Escape'){editingCountryCode=null;renderDrawerCountries();}" />`
+                : `<span style="font-weight:700;">${c.symbol}${val.toLocaleString('en-US', { minimumFractionDigits: c.fixed })}</span>
+                   <span class="pencil-trigger" onclick="editingCountryCode='${c.code}';renderDrawerCountries()">✎</span>`
+              }
+              ${changed ? `<div style="font-size:10.5px;color:var(--brand);margin-top:2px;">当前使用价格：${c.symbol}${origVal.toLocaleString('en-US', { minimumFractionDigits: c.fixed })}</div>` : ''}
+            </td>
+            <td class="num" style="font-size:12px;color:var(--text-secondary);">${c.vat > 0 ? `${Math.round(c.vat*100)}% (${c.cur} ${vatAmt})` : '免税 (—)'}</td>
+            <td><span class="pill ${draftTemplateId === 'custom' ? 'pill-warning' : 'pill-brand'}" style="font-size:10.5px;">${draftTemplateId === 'custom' ? '单品覆写' : '模板计算'}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function saveSkuPriceDrawer() {
+      const sku = builderSkus.find(s => s.id === draftSkuId);
+      if (!sku) return;
+      sku.usd = draftBaseUsd;
+      sku.templateId = draftTemplateId;
+      sku.countryPrices = { ...draftCountries };
+      closeSkuPriceDrawer();
+      renderAppItems();
+      renderBuilderSkus();
+      showDrawerToast(`已更新「${sku.name}」多国定价并同步至建站器`, 'success');
+    }
+    function createVirtualItem() {
+      const id = document.getElementById('newSkuId').value.trim() || ('SKU-' + Math.floor(1000 + Math.random() * 9000));
+      const name = document.getElementById('newSkuName').value.trim() || '新虚拟礼包';
+      const category = document.getElementById('newSkuCategory').value;
+      const type = document.getElementById('newSkuType').value;
+      const usd = parseFloat(document.getElementById('newSkuUsd').value) || 9.99;
+      const desc = document.getElementById('newSkuDesc').value.trim() || '官网直充专属道具';
+      builderSkus.unshift({ id, name, desc, type, category, usd, hot: 0, tag: '新品上架' });
+      renderAppItems();
+      renderBuilderSkus();
+      alert('已保存「' + name + '」并实时同步至低代码建站器商店模块！');
+    }
+
+    const currencyFormat = {
+      USD: { symbol: '$', rate: 1, fixed: 2 },
+      JPY: { symbol: '¥', rate: 152.4, fixed: 0 },
+      IDR: { symbol: 'Rp ', rate: 15850, fixed: 0 }
+    };
+
+    let currentBuilderModule = 'header';
+    let storeShowTitle = true;
+    let storeShowGroupName = true;
+    let storeBlurPx = 0;
+    let showBonusBadge = true;
+    let heroBlurPx = 0;
+    let isStickyHeader = true;
+    let headerMenus = ['主页', '产品目录', '联系方式'];
+    let storeGroups = [
+      { title: '精选热销礼包（组块 1）', type: '全部类型', category: '全部', sort: 'hot' }
+    ];
+
+    function renderHeaderNavLinks() {
+      const el = document.getElementById('storeNavLinks');
+      if (el) el.innerHTML = headerMenus.map(m => `<span>${m}</span>`).join('');
+    }
+    function toggleStickyHeader(checked) {
+      isStickyHeader = checked;
+      const nav = document.getElementById('storeNavBar');
+      if (nav) {
+        nav.style.position = checked ? 'sticky' : 'relative';
+        nav.style.top = checked ? '0' : 'auto';
+        nav.style.zIndex = checked ? '10' : '1';
+      }
+    }
+    function editHeaderMenu(idx) {
+      const next = prompt('修改菜单名称：', headerMenus[idx]);
+      if (next && next.trim()) {
+        headerMenus[idx] = next.trim();
+        renderHeaderNavLinks();
+        renderBuilderInspector();
+      }
+    }
+    function deleteHeaderMenu(idx) {
+      if (headerMenus.length <= 1) return alert('至少保留 1 个菜单项');
+      headerMenus.splice(idx, 1);
+      renderHeaderNavLinks();
+      renderBuilderInspector();
+    }
+    function addHeaderMenu() {
+      headerMenus.push('活动中心');
+      renderHeaderNavLinks();
+      renderBuilderInspector();
+    }
+
+    function setViewport(mode) {
+      const frame = document.getElementById('previewFrame');
+      frame.className = 'preview-frame ' + mode;
+      const btnD = document.getElementById('btnDesktop');
+      const btnM = document.getElementById('btnMobile');
+      if (mode === 'desktop') {
+        btnD.className = 'btn btn-primary';
+        btnD.style.cssText = 'padding:4px 10px;';
+        btnM.className = 'btn btn-outline';
+        btnM.style.cssText = 'padding:4px 10px;background:var(--dark-elevated);color:var(--dark-text);border-color:var(--dark-border);';
+      } else {
+        btnM.className = 'btn btn-primary';
+        btnM.style.cssText = 'padding:4px 10px;';
+        btnD.className = 'btn btn-outline';
+        btnD.style.cssText = 'padding:4px 10px;background:var(--dark-elevated);color:var(--dark-text);border-color:var(--dark-border);';
+      }
+    }
+
+    function selectBuilderModule(mod, el) {
+      currentBuilderModule = mod;
+      document.querySelectorAll('.b-left .tree-item').forEach(i => i.classList.remove('active'));
+      if (el) el.classList.add('active');
+      renderBuilderInspector();
+    }
+
+    function updateMenuAlign(val) {
+      const links = document.getElementById('storeNavLinks');
+      if (val === 'center') links.style.margin = '0 auto';
+      else if (val === 'left') links.style.margin = '0 auto 0 18px';
+      else links.style.margin = '0';
+    }
+
+    function addStoreGroup() {
+      storeGroups.push({ title: '资源与月卡专区（组块 ' + (storeGroups.length + 1) + '）', type: '全部类型', category: '全部', sort: 'asc' });
+      renderBuilderInspector();
+      renderBuilderSkus();
+    }
+
+    function confirmDeleteStoreGroup(idx) {
+      if (storeGroups.length <= 1) return;
+      openKopModal(`
+        <div style="padding:20px 22px;">
+          <h3 style="font-size:15px;font-weight:700;margin-bottom:8px;">⚠️ 确认删除商品组块？</h3>
+          <p style="font-size:13px;color:#475569;margin-bottom:18px;">将移除「<strong>${storeGroups[idx].title}</strong>」区块配置（不会删除中台真实 SKU 数据）。</p>
+          <div style="display:flex;justify-content:flex-end;gap:10px;">
+            <button class="btn btn-outline" onclick="closeKopModal()">取消</button>
+            <button class="btn" style="background:#EF4444;color:#fff;" onclick="storeGroups.splice(${idx},1);closeKopModal();renderBuilderInspector();renderBuilderSkus()">确认删除</button>
+          </div>
+        </div>
+      `);
+    }
+
+    // Modal Helpers (PCI Checkout / Add Block / Delete Confirm)
+    function openKopModal(html) {
+      document.getElementById('kopModalCard').innerHTML = html;
+      document.getElementById('kopModalOverlay').style.display = 'flex';
+    }
+    function closeKopModal() {
+      document.getElementById('kopModalOverlay').style.display = 'none';
+    }
+
+    function openAddBlockModal() {
+      openKopModal(`
+        <div style="padding:20px 22px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h3 style="font-size:15px;font-weight:700;">+ 添加页面区块</h3>
+            <button onclick="closeKopModal()" style="font-size:16px;color:#64748B;">✕</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button class="btn btn-outline" style="justify-content:flex-start;padding:12px;" onclick="closeKopModal();selectBuilderModule('carousel', document.querySelectorAll('.b-left .tree-item')[2])">🎞️ 活动轮播图 (1–3 CTA)</button>
+            <button class="btn btn-outline" style="justify-content:flex-start;padding:12px;" onclick="closeKopModal();addStoreGroup();selectBuilderModule('store', document.querySelectorAll('.b-left .tree-item')[4])">🛒 绑定中台商品组块</button>
+            <button class="btn btn-outline" style="justify-content:flex-start;padding:12px;" onclick="closeKopModal();selectBuilderModule('media', document.querySelectorAll('.b-left .tree-item')[6])">📰 图文公告 (392×240)</button>
+            <button class="btn btn-outline" style="justify-content:flex-start;padding:12px;" onclick="closeKopModal();selectBuilderModule('faq', document.querySelectorAll('.b-left .tree-item')[7])">📂 充值 FAQ 折叠行</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openCheckoutModal(skuId) {
+      const item = builderSkus.find(s => s.id === skuId) || builderSkus[0];
+      const cur = document.getElementById('previewCurrency').value;
+      const fmt = currencyFormat[cur];
+      const localNum = getLocalizedSkuPrice(item, cur);
+      const localStr = fmt.symbol + localNum.toLocaleString('en-US', { minimumFractionDigits: fmt.fixed, maximumFractionDigits: fmt.fixed });
+      const channelHint = cur === 'JPY' ? 'PayPay / 信用卡 (日本)' : cur === 'IDR' ? 'DANA / GoPay (印尼)' : 'Visa / Mastercard / Apple Pay';
+
+      openKopModal(`
+        <div style="background:#0F172A;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:11px;color:#94A3B8;">KOP PCI-DSS 合规收银台 · ${isSandbox ? '沙盒模拟' : '生产通道'}</div>
+            <div style="font-size:15px;font-weight:700;margin-top:2px;">${item.name}</div>
+          </div>
+          <button onclick="closeKopModal()" style="color:#94A3B8;font-size:18px;">✕</button>
+        </div>
+        <div style="padding:20px;">
+          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:12px;margin-bottom:14px;font-size:12px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span style="color:#64748B;">角色 UID 核验</span>
+              <strong class="num" style="color:#10B981;">UID: 7UWVA3YL (Last Empire) ✓</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;">
+              <span style="color:#64748B;">含税实付金额 (${cur})</span>
+              <strong class="num" style="font-size:16px;color:#0F172A;">${localStr}</strong>
+            </div>
+          </div>
+          <div style="font-size:12px;font-weight:600;margin-bottom:8px;">选择本地支付方式</div>
+          <select id="checkoutChannelSelect" class="inline-price-input" style="width:100%;text-align:left;margin-bottom:16px;padding:8px;">
+            <option value="${channelHint}">${channelHint}</option>
+            <option value="Visa / Mastercard 国际卡">Visa / Mastercard 国际卡</option>
+          </select>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px;font-size:13px;" onclick="submitSimulatedCheckout('${item.id}', '${cur}', ${localNum}, '${localStr}')">确认支付 ${localStr}</button>
+        </div>
+      `);
+    }
+
+    let isBuilderPreviewMode = false;
+    function toggleBuilderPreview(preview) {
+      isBuilderPreviewMode = preview;
+      const banner = document.getElementById('builderPreviewBanner');
+      const left = document.querySelector('.b-left');
+      const right = document.getElementById('builderInspector');
+      const body = document.querySelector('.builder-body');
+      const btnPrev = document.getElementById('btnPreviewMode');
+      if (preview) {
+        banner.style.display = 'flex';
+        left.style.display = 'none';
+        right.style.display = 'none';
+        body.style.gridTemplateColumns = '1fr';
+        btnPrev.innerText = '退出预览';
+        btnPrev.onclick = () => toggleBuilderPreview(false);
+      } else {
+        banner.style.display = 'none';
+        left.style.display = 'block';
+        right.style.display = 'block';
+        body.style.gridTemplateColumns = '220px 1fr 276px';
+        btnPrev.innerText = '▶ 预览';
+        btnPrev.onclick = () => toggleBuilderPreview(true);
+      }
+    }
+    function publishStoreSite() {
+      document.getElementById('builderSaveStatus').innerText = '● 已发布上线 · https://shop.lastempire-game.com';
+      toggleBuilderPreview(true);
+    }
+    function handleBuilderBuyClick(skuId) {
+      if (!isBuilderPreviewMode) {
+        selectBuilderModule('store', document.querySelectorAll('.b-left .tree-item')[4]);
+        document.getElementById('builderSaveStatus').innerText = '💡 当前为编辑态：点击右上角「▶ 预览」或「发布」即可测试玩家支付';
+        return;
+      }
+      openCheckoutModal(skuId);
+    }
+
+    function submitSimulatedCheckout(skuId, cur, localNum, localStr) {
+      const item = builderSkus.find(s => s.id === skuId) || builderSkus[0];
+      const channel = document.getElementById('checkoutChannelSelect').value;
+      const usdGross = item.usd;
+      const fee = Number((usdGross * 0.04 + 0.25).toFixed(2));
+      const tax = Number((usdGross * 0.09).toFixed(2));
+      const netUsd = Number((usdGross - fee - tax).toFixed(2));
+      const newTx = {
+        id: (isSandbox ? 'SBX-' : 'TX-') + Math.floor(100000000 + Math.random() * 899999999),
+        app: 'Last Empire',
+        currency: cur,
+        country: (cur === 'JPY' ? '🇯🇵 日本 · ' : cur === 'IDR' ? '🇮🇩 印尼 · ' : '🇺🇸 全球 · ') + channel.split(' ')[0],
+        localPaid: localStr,
+        fxRate: cur === 'JPY' ? '1 USD = 152.40 JPY' : cur === 'IDR' ? '1 USD = 15,850 IDR' : '1 USD = 1.00 USD',
+        usdGross, fee, tax, netUsd,
+        status: isSandbox ? '沙盒成功' : '已完成',
+        pill: isSandbox ? 'pill-warning' : 'pill-success',
+        player: 'UID: 7UWVA3YL',
+        sku: item.name,
+        webhook: '200 OK (96ms) · 道具已发放至游戏邮箱',
+        time: '刚刚 (实时生成)',
+        cardMask: channel.split(' ')[0] + ' · •••• 4169',
+        fingerprint: 'fp_live_83a9f1',
+        issuer: channel,
+        origin: cur === 'JPY' ? '日本 (JP)' : cur === 'IDR' ? '印度尼西亚 (ID)' : '美国 / 国际'
+      };
+      (isSandbox ? sandboxTxs : liveTxs).unshift(newTx);
+      selectedTxIdx = 0;
+      renderTransactions();
+      openKopModal(`
+        <div style="background:#065F46;color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:11px;color:#A7F3D0;">支付成功 · 订单已实时入账</div>
+            <div style="font-size:16px;font-weight:700;margin-top:2px;" class="num">${newTx.id}</div>
+          </div>
+          <button onclick="closeKopModal()" style="color:#A7F3D0;font-size:18px;">✕</button>
+        </div>
+        <div style="padding:20px;font-size:12.5px;">
+          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:12px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="color:#64748B;">购买礼包</span><strong>${item.name}</strong></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="color:#64748B;">实付金额</span><strong class="num">${localStr}</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:#64748B;">Webhook 回调状态</span><strong style="color:#10B981;">200 OK · 已发货</strong></div>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-outline" style="flex:1;justify-content:center;" onclick="closeKopModal()">继续逛商城</button>
+            <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="closeKopModal();switchTab('transactions', document.querySelectorAll('.sidebar .nav-item')[2])">去「交易与对账」查看 →</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function getLocalizedSkuPrice(item, cur) {
+      const fmt = currencyFormat[cur];
+      if (item.id === 'SKU-9045') {
+        const countryCode = cur === 'JPY' ? 'JP' : cur === 'IDR' ? 'ID' : null;
+        if (countryCode) {
+          const c = countries.find(x => x.code === countryCode);
+          if (c && c.locked && c.customVal !== null) return c.customVal;
+        }
+      }
+      return Number((item.usd * fmt.rate).toFixed(fmt.fixed));
+    }
+
+    function renderBuilderInspector() {
+      const panel = document.getElementById('builderInspector');
+      if (currentBuilderModule === 'store') {
+        panel.innerHTML = `
+          <div class="prop-title"><span>🛒 商店模块</span><span style="color:#34D399;">已绑定应用 SKU</span></div>
+          <div class="prop-group">
+            <div style="font-size:11px;color:var(--dark-muted);margin-bottom:6px;">背景填充</div>
+            <div class="prop-row"><div style="display:flex;align-items:center;gap:8px;"><span class="color-chip" style="background:#1A1D3D;"></span><span class="num">#1A1D3D</span></div><span class="num" style="color:var(--dark-muted);">100%</span></div>
+            <div style="font-size:11px;color:var(--dark-muted);margin:8px 0 4px;display:flex;justify-content:space-between;"><span>背景模糊</span><span id="storeBlurVal" class="num">${storeBlurPx}px</span></div>
+            <input type="range" min="0" max="10" value="${storeBlurPx}" style="width:100%;accent-color:#5B4EF5;" oninput="storeBlurPx=this.value;document.getElementById('storeBlurVal').innerText=this.value+'px';document.getElementById('builderStoreSection').style.filter=this.value>0?'brightness(0.95)':'none'" />
+          </div>
+          <div class="prop-group">
+            <div style="font-size:11px;color:var(--dark-muted);margin-bottom:6px;">布局</div>
+            <label class="prop-row" style="cursor:pointer;"><span>• 商店标题</span><input type="checkbox" ${storeShowTitle?'checked':''} onchange="storeShowTitle=this.checked;renderBuilderSkus()" /></label>
+            <label class="prop-row" style="cursor:pointer;"><span>• 商品组名称</span><input type="checkbox" ${storeShowGroupName?'checked':''} onchange="storeShowGroupName=this.checked;renderBuilderSkus()" /></label>
+            <label class="prop-row" style="cursor:pointer;"><span>• 直充加赠角标</span><input type="checkbox" ${showBonusBadge?'checked':''} onchange="showBonusBadge=this.checked;renderBuilderSkus()" /></label>
+          </div>
+          <div class="prop-group" style="border:none;">
+            <div style="font-size:11px;color:var(--dark-muted);margin-bottom:8px;">商店模块（关联工作台商品）</div>
+            ${storeGroups.map((g, idx) => `
+              <div style="background:var(--dark-elevated);border:1px solid var(--dark-border);border-radius:6px;padding:8px;margin-bottom:8px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:600;margin-bottom:6px;">
+                  <span>• 组块 ${idx + 1}</span>
+                  ${storeGroups.length > 1 ? `<span style="color:#EF4444;cursor:pointer;font-size:11px;" onclick="confirmDeleteStoreGroup(${idx})">删除</span>` : ''}
+                </div>
+                <div style="font-size:10.5px;color:var(--dark-muted);">商品类型</div>
+                <select class="dark-input" style="margin-bottom:6px;" onchange="storeGroups[${idx}].type=this.value;renderBuilderSkus()">
+                  <option value="全部类型" ${g.type==='全部类型'?'selected':''}>全部类型</option>
+                  <option value="虚拟物品" ${g.type==='虚拟物品'?'selected':''}>虚拟物品</option>
+                  <option value="虚拟货币及套餐" ${g.type==='虚拟货币及套餐'?'selected':''}>虚拟货币及套餐</option>
+                  <option value="捆绑包" ${g.type==='捆绑包'?'selected':''}>捆绑包</option>
+                </select>
+                <div style="font-size:10.5px;color:var(--dark-muted);">商品分类</div>
+                <select class="dark-input" style="margin-bottom:6px;" onchange="storeGroups[${idx}].category=this.value;renderBuilderSkus()">
+                  <option value="全部" ${g.category==='全部'?'selected':''}>全部分类</option>
+                  <option value="热销礼包" ${g.category==='热销礼包'?'selected':''}>热销礼包</option>
+                  <option value="资源补给" ${g.category==='资源补给'?'selected':''}>资源补给</option>
+                  <option value="月卡特权" ${g.category==='月卡特权'?'selected':''}>月卡特权</option>
+                </select>
+                <div style="font-size:10.5px;color:var(--dark-muted);">商品排序</div>
+                <select class="dark-input" onchange="storeGroups[${idx}].sort=this.value;renderBuilderSkus()">
+                  <option value="hot" ${g.sort==='hot'?'selected':''}>默认顺序（按销量热推）</option>
+                  <option value="asc" ${g.sort==='asc'?'selected':''}>价格升序</option>
+                  <option value="desc" ${g.sort==='desc'?'selected':''}>价格降序</option>
+                </select>
+              </div>
+            `).join('')}
+            <button class="tree-item tree-add" style="width:100%;padding:7px;" onclick="addStoreGroup()">+ 添加商店模块</button>
+          </div>
+          <div class="prop-group" style="border:none;display:flex;flex-direction:column;gap:8px;">
+            <button class="btn btn-outline" style="width:100%;justify-content:center;background:var(--dark-elevated);color:#fff;border-color:var(--dark-border);" onclick="duplicateStoreGroup()">❐ 创建区块副本</button>
+            <button class="btn btn-outline" style="width:100%;justify-content:center;background:rgba(239,68,68,0.12);color:#FCA5A5;border-color:rgba(239,68,68,0.35);" onclick="confirmDeleteStoreSection()">🗑 删除区块</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (currentBuilderModule === 'header') {
+        panel.innerHTML = `
+          <div class="prop-title"><span>🧭 页头区块</span><span style="color:#818CF8;">内联编辑</span></div>
+          <div class="prop-group">
+            <div style="font-size:11px;color:var(--dark-muted);margin-bottom:6px;">背景填充</div>
+            <div class="prop-row"><div style="display:flex;align-items:center;gap:8px;"><span class="color-chip"></span><span class="num">#5B4EF5</span></div><span class="num" style="color:var(--dark-muted);">100%</span></div>
+            <div class="prop-row"><span>🖼️ 星空战场主图</span><span class="num" style="color:var(--dark-muted);">100% 👁️</span></div>
+            <div style="font-size:11px;color:var(--dark-muted);margin:10px 0 4px;display:flex;justify-content:space-between;"><span>背景模糊</span><span id="heroBlurVal" class="num">${heroBlurPx}px</span></div>
+            <input type="range" min="0" max="12" value="${heroBlurPx}" style="width:100%;accent-color:#5B4EF5;" oninput="heroBlurPx=this.value;document.getElementById('heroBlurLayer').style.backdropFilter='blur('+this.value+'px)';document.getElementById('heroBlurVal').innerText=this.value+'px'" />
+          </div>
+          <div class="prop-group">
+            <div style="font-size:11px;color:var(--dark-muted);margin-bottom:6px;">Logo 图片（3:1 自适应移动端）</div>
+            <div class="prop-row"><span>🖼️ LastEmpire_Logo.png</span><span style="color:var(--dark-muted);">👁️</span></div>
+            <div style="font-size:11px;color:var(--dark-muted);margin:10px 0 4px;">菜单布局</div>
+            <select class="dark-input" onchange="updateMenuAlign(this.value)">
+              <option value="right">右对齐</option>
+              <option value="center">居中对齐</option>
+              <option value="left">左对齐</option>
+            </select>
+          </div>
+          <div class="prop-group" style="border:none;">
+            <div style="font-size:11px;color:var(--dark-muted);margin-bottom:6px;">菜单项（当前页弹层微调）</div>
+            ${headerMenus.map((m, i) => `
+              <div class="prop-row">
+                <span>• ${m}</span>
+                <span style="display:flex;gap:8px;color:var(--dark-muted);">
+                  <span style="cursor:pointer;" title="编辑" onclick="editHeaderMenu(${i})">✎</span>
+                  <span style="cursor:pointer;" title="删除" onclick="deleteHeaderMenu(${i})">🗑️</span>
+                </span>
+              </div>
+            `).join('')}
+            <button class="tree-item tree-add" style="width:100%;padding:6px;margin-top:6px;" onclick="addHeaderMenu()">+ 添加菜单项</button>
+            <label style="display:flex;align-items:center;gap:8px;font-size:11.5px;margin-top:10px;color:#C7D2FE;cursor:pointer;">
+              <input type="checkbox" ${isStickyHeader?'checked':''} onchange="toggleStickyHeader(this.checked)" />
+              <span>在浏览器中固定页头 (Sticky)</span>
+            </label>
+          </div>
+        `;
+        return;
+      }
+
+      if (currentBuilderModule === 'media') {
+        panel.innerHTML = `
+          <div class="prop-title"><span>📰 图文</span><span style="color:#A5B4FC;">392×240 规范</span></div>
+          <div class="prop-group">
+            <div style="font-size:11px;color:var(--dark-muted);margin-bottom:6px;">背景（支持纯色或背景图片）</div>
+            <div class="prop-row">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <input type="color" value="${mediaBlock.bgColor}" style="width:20px;height:20px;border:none;background:none;padding:0;cursor:pointer;" onchange="mediaBlock.bgColor=this.value;renderMediaSection();renderBuilderInspector()" />
+                <span class="num">${mediaBlock.bgColor.toUpperCase()}</span>
+              </div>
+              <span class="num" style="color:var(--dark-muted);">纯色 100%</span>
+            </div>
+            <div class="prop-row" style="margin-top:6px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="width:20px;height:20px;border-radius:4px;border:1px solid var(--dark-border);display:inline-block;background:${mediaBlock.bgImage ? mediaBlock.bgImage : 'repeating-conic-gradient(#334155 0% 25%, #1E293B 0% 50%) 50%/8px 8px'};"></span>
+                <span style="font-size:11.5px;">${mediaBlock.bgImage ? '已设背景图' : '未设图片'}</span>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button class="btn btn-outline" style="padding:2px 8px;font-size:10.5px;background:var(--dark-elevated);color:#A5B4FC;border-color:var(--dark-border);" onclick="openMediaBgImageModal()">替换图片</button>
+                ${mediaBlock.bgImage ? `<span style="color:#FCA5A5;cursor:pointer;font-size:11px;" title="清除背景图" onclick="mediaBlock.bgImage='';renderMediaSection();renderBuilderInspector()">✕</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="prop-group">
+            <div style="font-size:11px;color:var(--dark-muted);margin-bottom:6px;">布局</div>
+            <label class="prop-row" style="cursor:pointer;"><span>• 组标题</span><input type="checkbox" ${mediaBlock.showGroupTitle?'checked':''} onchange="mediaBlock.showGroupTitle=this.checked;renderMediaSection()" /></label>
+            <label class="prop-row" style="cursor:pointer;"><span>• 文章标题</span><input type="checkbox" ${mediaBlock.showArticleTitle?'checked':''} onchange="mediaBlock.showArticleTitle=this.checked;renderMediaSection()" /></label>
+            <label class="prop-row" style="cursor:pointer;"><span>• 描述</span><input type="checkbox" ${mediaBlock.showDesc?'checked':''} onchange="mediaBlock.showDesc=this.checked;renderMediaSection()" /></label>
+          </div>
+          <div class="prop-group" style="border:none;display:flex;flex-direction:column;gap:8px;">
+            <button class="btn btn-outline" style="width:100%;justify-content:center;background:var(--dark-elevated);color:#fff;border-color:var(--dark-border);" onclick="duplicateMediaBlock()">❐ 创建区块副本</button>
+            <button class="btn btn-outline" style="width:100%;justify-content:center;background:rgba(239,68,68,0.12);color:#FCA5A5;border-color:rgba(239,68,68,0.35);" onclick="confirmDeleteMediaBlock()">🗑 删除区块</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (currentBuilderModule === 'media-article') {
+        const art = mediaArticles[activeArticleIdx] || mediaArticles[0];
+        panel.innerHTML = `
+          <div class="prop-title"><span>📄 文章 ${activeArticleIdx + 1}</span><span style="color:#A5B4FC;cursor:pointer;" onclick="selectBuilderModule('media', document.querySelectorAll('.b-left .tree-item')[6])">← 返回图文</span></div>
+          <div class="prop-group">
+            <div style="font-size:11px;color:var(--dark-muted);margin-bottom:6px;">图片（建议尺寸 392×240，≤2M）</div>
+            <div style="font-size:10.5px;color:var(--dark-muted);margin-bottom:4px;">填充方式</div>
+            <select class="dark-input" style="margin-bottom:8px;" onchange="mediaArticles[${activeArticleIdx}].fit=this.value;renderMediaSection()">
+              <option value="cover" ${art.fit==='cover'?'selected':''}>充满 (Cover)</option>
+              <option value="contain" ${art.fit==='contain'?'selected':''}>适应 (Contain)</option>
+              <option value="fill" ${art.fit==='fill'?'selected':''}>拉伸 (Stretch)</option>
+            </select>
+            <button class="btn btn-outline" style="width:100%;justify-content:center;background:var(--dark-elevated);color:#A5B4FC;border-color:dashed var(--dark-border);font-size:11px;" onclick="cycleArticleCover(${activeArticleIdx})">↑ 更换封面图 (392×240)</button>
+          </div>
+          <div class="prop-group">
+            <div style="font-size:11px;color:var(--dark-muted);margin-bottom:4px;">文章标题</div>
+            <input class="dark-input" style="margin-bottom:8px;" value="${art.title}" oninput="mediaArticles[${activeArticleIdx}].title=this.value;renderMediaSection()" />
+            <div style="font-size:11px;color:var(--dark-muted);margin-bottom:4px;">文章描述</div>
+            <input class="dark-input" style="margin-bottom:8px;" value="${art.desc}" oninput="mediaArticles[${activeArticleIdx}].desc=this.value;renderMediaSection()" />
+            <div style="font-size:11px;color:var(--dark-muted);margin-bottom:4px;">跳转链接</div>
+            <input class="dark-input num" value="${art.link}" oninput="mediaArticles[${activeArticleIdx}].link=this.value" />
+          </div>
+          <div class="prop-group" style="border:none;">
+            <button class="btn btn-outline" style="width:100%;justify-content:center;background:rgba(239,68,68,0.12);color:#FCA5A5;border-color:rgba(239,68,68,0.35);" onclick="deleteMediaArticle(${activeArticleIdx})">🗑 删除文章</button>
+          </div>
+        `;
+        return;
+      }
+
+      // Contextual Inspectors for all remaining left-tree & global modules
+      const moduleInspectors = {
+        announcement: { title: '📢 公告栏', desc: '顶部横幅公告配置，支持多语言与跳转链接。', fields: ['公告文案：官方直充额外赠送 10% 钻石', '背景色：#5B4EF5 · 高度 36px'] },
+        carousel: { title: '🎞️ 轮播图区块', desc: '防破坏约束：标题最大 661px、描述限高 200px，CTA 按钮限 1–3 个；标题/样式直接于画布内联编辑。', fields: ['幻灯片 1：末日远征新赛季', '幻灯片 2：首充双倍返利', '切换动效：自动轮播 5s'] },
+        code: { title: '</> 自定义代码', desc: '支持嵌入第三方统计像素（GA4 / Meta Pixel）或自定义活动脚本。', fields: ['注入位置：&lt;head&gt; / &lt;body&gt; 底部', '安全沙箱：已开启 XSS 过滤'] },
+        media: { title: '📰 图文资讯模块', desc: '防破坏约束：单图固定 392×240 裁切比例，保障 3 列版本更新卡片整齐对齐。', fields: ['图片比例：392 × 240 (固定)', '列数：桌面端 3 列 / 移动端 1 列'] },
+        faq: { title: '📂 折叠内容 (FAQ)', desc: '常见充值与到账说明折叠面板，降低玩家客服咨询率。', fields: ['折叠行 1：如何查询角色 UID？', '折叠行 2：支持哪些本地钱包？'] },
+        footer: { title: '🦶 页脚区块', desc: '配置品牌 Logo、快速链接与合规隐私协议入口。', fields: ['版权信息：© 2026 KOP Global D2C', '合规链接：隐私协议 / 退款政策'] },
+        support: { title: '🎧 客服系统', desc: '对接 Zendesk / AI 智能客服浮窗，自动携带玩家 UID 与订单号。', fields: ['入口位置：右下角悬浮', '语言自动匹配：已开启'] },
+        login: { title: '🔐 登录与角色绑定', desc: '支持玩家通过游戏 UID、邮箱或第三方账号登录并校验区服角色。', fields: ['校验接口：/api/v2/player/verify', '区服选择：全服自动拉取'] },
+        theme: { title: '🎨 全局主题', desc: '统一管理商城暗色画布主题色、按钮圆角与字体规范。', fields: ['主色 Token：#5B4EF5', '高亮辅色：#F59E0B'] },
+        seo: { title: '🔍 SEO 设置', desc: '配置搜索引擎标题、关键词与 OpenGraph 社交分享卡片。', fields: ['Title：Last Empire 官方直充商城', 'OG Image：1200 × 630'] },
+        assets: { title: '🗂️ 素材库', desc: '集中管理游戏主视觉、礼包勋章（80×80）与 3:1 Logo 资源。', fields: ['已上传素材：14 项', '默认图标：assets/medal.png'] }
+      };
+      const cfg = moduleInspectors[currentBuilderModule] || moduleInspectors.announcement;
+      panel.innerHTML = `
+        <div class="prop-title"><span>${cfg.title}</span><span style="color:#A5B4FC;">2.0 配置</span></div>
+        <div style="font-size:11.5px;color:#CBD5E1;line-height:1.55;margin-bottom:14px;background:rgba(91,78,245,0.12);border:1px solid rgba(91,78,245,0.3);padding:10px;border-radius:6px;">
+          ${cfg.desc}
+        </div>
+        <div class="prop-group" style="border:none;">
+          <div style="font-size:11px;color:var(--dark-muted);margin-bottom:8px;">当前参数</div>
+          ${cfg.fields.map(f => `<div class="prop-row"><span>${f}</span></div>`).join('')}
+        </div>
+      `;
+    }
+
+    function renderBuilderSkus() {
+      const cur = document.getElementById('previewCurrency').value;
+      const fmt = currencyFormat[cur];
+      const container = document.getElementById('builderStoreGroups');
+
+      let html = '';
+      if (storeShowTitle) {
+        html += `<div class="store-section-title">官方特惠商城</div>`;
+      }
+
+      storeGroups.forEach(group => {
+        if (storeShowGroupName) {
+          html += `
+            <div class="store-group-title" style="display:flex;justify-content:center;align-items:center;gap:8px;">
+              <span>${group.title}</span>
+              <span style="font-size:10px;color:#A5B4FC;background:rgba(91,78,245,0.25);padding:2px 7px;border-radius:99px;">${cur} 实时联动</span>
+            </div>
+          `;
+        }
+        const filtered = builderSkus.filter(item => {
+          const catActive = categoriesList.find(c => c.name === item.category)?.active !== false;
+          const matchType = group.type === '全部类型' || item.type === group.type;
+          const matchCat = group.category === '全部' || item.category === group.category;
+          return item.active !== false && catActive && matchType && matchCat;
+        }).sort((a, b) => {
+          if (group.sort === 'asc') return a.usd - b.usd;
+          if (group.sort === 'desc') return b.usd - a.usd;
+          return a.hot - b.hot;
+        });
+
+        html += `<div class="store-grid-4">` + (filtered.length ? filtered.map(item => {
+          const priceNum = getLocalizedSkuPrice(item, cur);
+          const price = priceNum.toLocaleString('en-US', { minimumFractionDigits: fmt.fixed, maximumFractionDigits: fmt.fixed });
+          return `
+            <div class="game-sku-card">
+              <div class="sku-art">
+                <img src="assets/medal.png" alt="${item.name}" style="width:52px;height:52px;object-fit:contain;" />
+              </div>
+              ${showBonusBadge ? `<span style="font-size:9.5px;color:#34D399;font-weight:600;margin-bottom:2px;">${item.tag}</span>` : ''}
+              <div class="sku-title">${item.name}</div>
+              <div class="sku-desc">${item.desc}</div>
+              <div class="sku-footer">
+                <span class="sku-price num">${fmt.symbol}${price}</span>
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <button class="btn-buy-sm" style="padding:4px 7px;background:rgba(91,78,245,0.18);border:1px solid rgba(129,140,248,0.4);color:#C7D2FE;" title="加入购物车（可多选合并付款）" onclick="event.stopPropagation();handleAddToCart('${item.id}')">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                  </button>
+                  <button class="btn-buy-sm" onclick="event.stopPropagation();handleBuilderBuyClick('${item.id}')">立即购买</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('') : `<div style="grid-column:1/-1;text-align:center;padding:20px;color:#94A3B8;font-size:12px;">当前筛选条件下暂无匹配商品</div>`) + `</div>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // Init
+    recalcPricing();
+    renderTransactions();
+    renderSettlements();
+    renderAppsList();
+    renderAppItems();
+    renderBuilderInspector();
+    renderBuilderSkus();
+
+    // Media Module State & Actions (Matches Figma 图文 + 文章1)
+    const mediaBlock = { groupTitle: '版本更新与活动资讯', bgColor: '#131629', bgImage: '', bgFit: 'cover', showGroupTitle: true, showArticleTitle: true, showDesc: true, visible: true };
+    const mediaBgPresets = [
+      { label: '无背景图（仅纯色）', css: '' },
+      { label: '星际战舰深空渐变', css: 'linear-gradient(135deg, rgba(30,27,75,0.92), rgba(79,70,229,0.55))' },
+      { label: '赛博霓虹战区光影', css: 'radial-gradient(circle at 20% 20%, rgba(16,185,129,0.32), transparent 55%), linear-gradient(135deg, #0F172A, #1E1B4B)' },
+      { label: '熔岩远征暗金纹理', css: 'radial-gradient(circle at 80% 30%, rgba(245,158,11,0.28), transparent 50%), linear-gradient(135deg, #18181B, #27272A)' }
+    ];
+
+    function openMediaBgImageModal() {
+      openKopModal(`
+        <div style="background:#1E2230;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:14.5px;font-weight:700;">图文区块 · 背景图片设置</h3>
+          <button onclick="closeKopModal()" style="color:#94A3B8;font-size:16px;">✕</button>
+        </div>
+        <div style="padding:18px 20px;display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <label style="display:block;font-size:12px;color:#475569;margin-bottom:4px;">图片填充方式</label>
+            <select id="mediaBgFitSelect" class="inline-price-input" style="width:100%;text-align:left;" onchange="mediaBlock.bgFit=this.value;renderMediaSection()">
+              <option value="cover" ${mediaBlock.bgFit==='cover'?'selected':''}>充满 (Cover)</option>
+              <option value="contain" ${mediaBlock.bgFit==='contain'?'selected':''}>适应 (Contain)</option>
+              <option value="100% 100%" ${mediaBlock.bgFit==='100% 100%'?'selected':''}>拉伸 (Stretch)</option>
+            </select>
+          </div>
+          <div style="font-size:12px;color:#475569;font-weight:600;">选择素材库背景图（大小不超过 2M）</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            ${mediaBgPresets.map(p => `
+              <button class="btn btn-outline" style="justify-content:flex-start;gap:8px;padding:8px;" onclick="mediaBlock.bgImage='${p.css}';closeKopModal();renderMediaSection();renderBuilderInspector()">
+                <span style="width:22px;height:22px;border-radius:4px;border:1px solid #CBD5E1;background:${p.css || mediaBlock.bgColor};flex-shrink:0;"></span>
+                <span style="font-size:11.5px;">${p.label}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    // Storefront Shopping Cart (Independent from single-item Buy Now)
+    const storeCart = [];
+
+    function updateCartBadge() {
+      const badge = document.getElementById('storeCartBadge');
+      if (!badge) return;
+      const totalQty = storeCart.reduce((sum, i) => sum + i.qty, 0);
+      badge.innerText = totalQty;
+    }
+
+    function handleAddToCart(skuId) {
+      const item = builderSkus.find(s => s.id === skuId);
+      if (!item) return;
+      const existing = storeCart.find(c => c.id === skuId);
+      if (existing) existing.qty += 1;
+      else storeCart.push({ id: skuId, qty: 1 });
+      updateCartBadge();
+      showDrawerToast(`已将「${item.name}」加入购物车（共 ${storeCart.reduce((s,i)=>s+i.qty,0)} 件）`, 'success');
+    }
+
+    function openCartModal() {
+      const cur = document.getElementById('previewCurrency').value;
+      const fmt = currencyFormat[cur];
+      let totalNum = 0;
+      const rowsHtml = storeCart.length ? storeCart.map((c, idx) => {
+        const sku = builderSkus.find(s => s.id === c.id);
+        if (!sku) return '';
+        const unit = getLocalizedSkuPrice(sku, cur);
+        const sub = unit * c.qty;
+        totalNum += sub;
+        const subStr = fmt.symbol + sub.toLocaleString('en-US', { minimumFractionDigits: fmt.fixed, maximumFractionDigits: fmt.fixed });
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #E2E8F0;gap:10px;">
+            <div>
+              <div style="font-size:12.5px;font-weight:700;">${sku.name}</div>
+              <div style="font-size:11px;color:#64748B;" class="num">${fmt.symbol}${unit.toLocaleString('en-US', { minimumFractionDigits: fmt.fixed, maximumFractionDigits: fmt.fixed })} / 件</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button class="btn btn-outline" style="padding:2px 7px;" onclick="updateCartQty(${idx}, -1)">-</button>
+              <span class="num" style="min-width:18px;text-align:center;font-weight:700;">${c.qty}</span>
+              <button class="btn btn-outline" style="padding:2px 7px;" onclick="updateCartQty(${idx}, 1)">+</button>
+              <strong class="num" style="min-width:68px;text-align:right;">${subStr}</strong>
+            </div>
+          </div>
+        `;
+      }).join('') : '<div style="text-align:center;padding:28px;color:#64748B;font-size:12.5px;">购物车还是空的，点击商品卡片上的「🛒」图标添加多个礼包吧</div>';
+
+      const totalStr = fmt.symbol + totalNum.toLocaleString('en-US', { minimumFractionDigits: fmt.fixed, maximumFractionDigits: fmt.fixed });
+      openKopModal(`
+        <div style="background:#0F172A;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:11px;color:#94A3B8;">KOP 官方商城 · 合并结算购物车</div>
+            <div style="font-size:15px;font-weight:700;margin-top:2px;">已选商品清单 (${storeCart.reduce((s,i)=>s+i.qty,0)} 件)</div>
+          </div>
+          <button onclick="closeKopModal()" style="color:#94A3B8;font-size:18px;">✕</button>
+        </div>
+        <div style="padding:16px 20px;max-height:360px;overflow-y:auto;">${rowsHtml}</div>
+        <div style="padding:14px 20px;border-top:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;background:#F8FAFC;">
+          <div>
+            <div style="font-size:11px;color:#64748B;">合计实付 (${cur})</div>
+            <div class="num" style="font-size:17px;font-weight:800;color:#0F172A;">${totalStr}</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-outline" onclick="closeKopModal()">继续挑选</button>
+            ${storeCart.length ? `<button class="btn btn-primary" onclick="submitCartCheckout('${cur}', ${totalNum}, '${totalStr}')">一次性付款 ${totalStr}</button>` : ''}
+          </div>
+        </div>
+      `);
+    }
+
+    function updateCartQty(idx, delta) {
+      if (!storeCart[idx]) return;
+      storeCart[idx].qty += delta;
+      if (storeCart[idx].qty <= 0) storeCart.splice(idx, 1);
+      updateCartBadge();
+      openCartModal();
+    }
+
+    function submitCartCheckout(cur, totalNum, totalStr) {
+      const names = storeCart.map(c => {
+        const s = builderSkus.find(x => x.id === c.id);
+        return `${s ? s.name : c.id}×${c.qty}`;
+      }).join(' + ');
+      const usdVal = cur === 'USD' ? totalNum : Number((totalNum / currencyFormat[cur].rate).toFixed(2));
+      const newTx = {
+        id: 'TX-' + Math.floor(838576000 + Math.random() * 90000),
+        time: '2026-11-26 23:05:10',
+        sku: names,
+        country: cur === 'JPY' ? 'JP' : cur === 'IDR' ? 'ID' : 'US',
+        channel: cur === 'JPY' ? 'PayPay' : cur === 'IDR' ? 'DANA' : 'Visa / Mastercard',
+        payDisplay: totalStr,
+        usd: usdVal,
+        vatRate: cur === 'JPY' ? 0.10 : cur === 'IDR' ? 0.11 : 0.00,
+        status: '已完成',
+        pill: 'pill-success',
+        uid: '7UWVA3YL',
+        ip: '118.23.45.90',
+        device: 'Desktop Chrome'
+      };
+      (isSandbox ? sandboxTxs : liveTxs).unshift(newTx);
+      selectedTxIdx = 0;
+      renderTransactions();
+      storeCart.length = 0;
+      updateCartBadge();
+      openKopModal(`
+        <div style="background:#065F46;color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:11px;color:#A7F3D0;">购物车合并支付成功 · 已入账</div>
+            <div style="font-size:16px;font-weight:700;margin-top:2px;" class="num">${newTx.id}</div>
+          </div>
+          <button onclick="closeKopModal()" style="color:#A7F3D0;font-size:18px;">✕</button>
+        </div>
+        <div style="padding:20px;font-size:12.5px;">
+          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:12px;margin-bottom:14px;">
+            <div style="margin-bottom:6px;"><span style="color:#64748B;">合并礼包：</span><strong>${names}</strong></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="color:#64748B;">合计实付</span><strong class="num">${totalStr}</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:#64748B;">Webhook 批量发货</span><strong style="color:#10B981;">200 OK · 全部到账</strong></div>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-outline" style="flex:1;justify-content:center;" onclick="closeKopModal()">返回商城</button>
+            <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="closeKopModal();switchTab('transactions', document.querySelectorAll('.sidebar .nav-item')[1])">去「交易与对账」查看 →</button>
+          </div>
+        </div>
+      `);
+    }
+    const mediaCovers = [
+      'linear-gradient(135deg, #312E81 0%, #5B4EF5 100%)',
+      'linear-gradient(135deg, #064E3B 0%, #10B981 100%)',
+      'linear-gradient(135deg, #78350F 0%, #F59E0B 100%)'
+    ];
+    let mediaArticles = [
+      { tag: 'UPDATE · v4.8', title: '末日远征新赛季：联盟跨服战开启', desc: '全服跨服匹配上线，参与即领限定涂装与钻石补给', link: 'https://shop.lastempire-game.com/news/v48', coverIdx: 0, fit: 'cover' },
+      { tag: 'BONUS · 限时', title: '官方商城首充享双倍钻石返利', desc: '绕过应用商店 30% 抽成，直充最高额外加赠 20%', link: 'https://shop.lastempire-game.com/promo/first', coverIdx: 1, fit: 'cover' },
+      { tag: 'GUIDE · 支付', title: '新增日本 PayPay 与印尼 DANA 钱包', desc: '支持 60+ 本地电子钱包免卡直充，秒级到账', link: 'https://shop.lastempire-game.com/guide/wallet', coverIdx: 2, fit: 'cover' }
+    ];
+    let activeArticleIdx = 0;
+
+    function renderMediaTreeSubItems() {
+      const box = document.getElementById('mediaTreeSubItems');
+      if (!box) return;
+      if (!mediaBlock.visible) { box.innerHTML = ''; return; }
+      box.innerHTML = mediaArticles.map((a, idx) => `
+        <div class="tree-item tree-sub ${currentBuilderModule==='media-article' && activeArticleIdx===idx ? 'active' : ''}" onclick="selectMediaArticle(${idx})">
+          <span>📄 文章 ${idx + 1}</span>
+        </div>
+      `).join('') + `<div class="tree-item tree-sub" style="color:#818CF8;" onclick="addMediaArticle()"><span>+ 添加文章</span></div>`;
+    }
+
+    function selectMediaArticle(idx) {
+      activeArticleIdx = idx;
+      currentBuilderModule = 'media-article';
+      renderMediaTreeSubItems();
+      renderBuilderInspector();
+      renderMediaSection();
+    }
+
+    function addMediaArticle() {
+      mediaArticles.push({
+        tag: 'NEWS · 新增',
+        title: `新版本活动公告 #${mediaArticles.length + 1}`,
+        desc: '点击右侧面板自定义描述与 392×240 封面图',
+        link: 'https://shop.lastempire-game.com/news/new',
+        coverIdx: mediaArticles.length % mediaCovers.length,
+        fit: 'cover'
+      });
+      selectMediaArticle(mediaArticles.length - 1);
+    }
+
+    function cycleArticleCover(idx) {
+      mediaArticles[idx].coverIdx = (mediaArticles[idx].coverIdx + 1) % mediaCovers.length;
+      renderMediaSection();
+    }
+
+    function deleteMediaArticle(idx) {
+      if (mediaArticles.length <= 1) { showDrawerToast('至少保留 1 篇文章，如需移除请使用「删除区块」', 'error'); return; }
+      mediaArticles.splice(idx, 1);
+      activeArticleIdx = 0;
+      selectBuilderModule('media', document.querySelectorAll('.b-left .tree-item')[6]);
+      renderMediaTreeSubItems();
+      renderMediaSection();
+    }
+
+    function duplicateMediaBlock() {
+      mediaArticles.push({ ...mediaArticles[0], title: mediaArticles[0].title + ' (副本)' });
+      renderMediaTreeSubItems();
+      renderMediaSection();
+      showDrawerToast('已创建图文区块副本并追加至画布', 'success');
+    }
+
+    function confirmDeleteMediaBlock() {
+      openKopModal(`
+        <div style="padding:20px 22px;">
+          <div style="font-size:15px;font-weight:700;color:#B91C1C;margin-bottom:8px;">⚠️ 确认删除图文区块？</div>
+          <div style="font-size:12.5px;color:#475569;margin-bottom:16px;">是否删除区块，如删除区块将抹去所有内容（含 ${mediaArticles.length} 篇文章配置）。</div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button class="btn btn-outline" onclick="closeKopModal()">保留</button>
+            <button class="btn btn-primary" style="background:#DC2626;" onclick="mediaBlock.visible=false;closeKopModal();renderMediaTreeSubItems();renderMediaSection();showDrawerToast('已删除图文区块','success')">删除</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function renderMediaSection() {
+      const box = document.getElementById('builderMediaSection');
+      if (!box) return;
+      if (!mediaBlock.visible) {
+        box.innerHTML = `<div style="text-align:center;padding:14px;border:1px dashed var(--dark-border);border-radius:8px;color:var(--dark-muted);font-size:12px;">图文区块已删除 · <span style="color:#818CF8;cursor:pointer;text-decoration:underline;" onclick="mediaBlock.visible=true;renderMediaTreeSubItems();renderMediaSection()">恢复图文区块</span></div>`;
+        return;
+      }
+      box.style.backgroundColor = mediaBlock.bgColor;
+      box.style.backgroundImage = mediaBlock.bgImage || 'none';
+      box.style.backgroundSize = mediaBlock.bgFit || 'cover';
+      box.style.backgroundPosition = 'center';
+      box.innerHTML = `
+        ${mediaBlock.showGroupTitle ? `<div class="store-group-title" style="margin-top:0;">${mediaBlock.groupTitle}</div>` : ''}
+        <div class="news-grid-3">
+          ${mediaArticles.map((a, idx) => `
+            <div class="news-card" style="padding:0;overflow:hidden;cursor:pointer;border-color:${currentBuilderModule==='media-article'&&activeArticleIdx===idx?'#5B4EF5':'var(--dark-border)'};" onclick="event.stopPropagation();selectMediaArticle(${idx})">
+              <div style="aspect-ratio:392/240;background:${mediaCovers[a.coverIdx]};display:flex;align-items:flex-end;padding:8px 10px;position:relative;">
+                <span style="font-size:10px;font-weight:700;background:rgba(15,23,42,0.72);color:#fff;padding:2px 6px;border-radius:4px;">${a.tag}</span>
+                <span style="position:absolute;top:6px;right:8px;font-size:9.5px;color:rgba(255,255,255,0.75);" class="num">392×240</span>
+              </div>
+              <div style="padding:10px;">
+                ${mediaBlock.showArticleTitle ? `<div style="font-weight:700;font-size:12px;color:#F8FAFC;margin-bottom:4px;">${a.title}</div>` : ''}
+                ${mediaBlock.showDesc ? `<div style="font-size:11px;color:#94A3B8;line-height:1.45;">${a.desc}</div>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    renderMediaTreeSubItems();
+    renderMediaSection();
+
+    // 1:N Pricing Template Engine Logic
+    const templateCatalog = [
+      { id: 'global-std', name: '全球标准汇率模板', baseUsd: 99.99, psych: true },
+      { id: 'sea-local', name: '东南亚本地化模板 (-15%)', baseUsd: 19.99, psych: true },
+      { id: 'tier1-psych', name: '日韩/欧美心理尾数模板 (.99)', baseUsd: 49.99, psych: true }
+    ];
+    let currentTplId = 'global-std';
+
+    function renderTemplateSelector() {
+      const sel = document.getElementById('activeTemplateSelect');
+      if (!sel || typeof templateCatalog === 'undefined') return;
+      sel.innerHTML = templateCatalog.map(t => {
+        const cnt = builderSkus.filter(s => s.templateId === t.id).length;
+        return `<option value="${t.id}">${t.name}（已关联 ${cnt} 个商品）</option>`;
+      }).join('');
+      sel.value = currentTplId;
+      const tpl = templateCatalog.find(t => t.id === currentTplId) || templateCatalog[0];
+      document.getElementById('tplDetailTitle').innerText = tpl.name;
+      document.getElementById('baseUsdInput').value = tpl.baseUsd;
+      document.getElementById('psychRound').checked = tpl.psych;
+      document.getElementById('tplLinkedCount').innerText = builderSkus.filter(s => s.templateId === currentTplId).length;
+    }
+
+    function selectPricingTemplate(id) {
+      currentTplId = id;
+      renderTemplateSelector();
+      recalcPricing();
+      renderTemplateLinkedSkus();
+    }
+
+    function switchTplSubTab(tab) {
+      document.getElementById('tplTabPricingBtn').classList.toggle('active', tab === 'pricing');
+      document.getElementById('tplTabLinkedBtn').classList.toggle('active', tab === 'linked');
+      document.getElementById('tplPricingSubView').style.display = tab === 'pricing' ? 'block' : 'none';
+      document.getElementById('tplLinkedSubView').style.display = tab === 'linked' ? 'block' : 'none';
+      if (tab === 'linked') renderTemplateLinkedSkus();
+    }
+
+    function renderTemplateLinkedSkus() {
+      const tbody = document.getElementById('tplLinkedTableBody');
+      if (!tbody) return;
+      const kw = (document.getElementById('tplLinkedSearch')?.value || '').trim().toLowerCase();
+      const list = builderSkus.filter(s => s.templateId === currentTplId && (!kw || s.name.toLowerCase().includes(kw) || s.id.toLowerCase().includes(kw)));
+      document.getElementById('tplLinkedCount').innerText = builderSkus.filter(s => s.templateId === currentTplId).length;
+      tbody.innerHTML = list.length ? list.map(s => `
+        <tr>
+          <td style="font-weight:600;">${s.name}</td>
+          <td class="num" style="color:var(--brand);">${s.id}</td>
+          <td>Last Empire : War Z</td>
+          <td class="num" style="font-weight:700;">$${s.usd.toFixed(2)}</td>
+          <td style="text-align:right;">
+            <button class="btn btn-outline" style="padding:3px 9px;font-size:11px;color:#DC2626;border-color:#FECACA;" onclick="unlinkSkuFromTemplate('${s.id}')">取消关联</button>
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">当前模板暂未关联商品，点击右上角「+ 关联应用商品」批量绑定</td></tr>';
+    }
+
+    function unlinkSkuFromTemplate(skuId) {
+      const sku = builderSkus.find(s => s.id === skuId);
+      if (!sku) return;
+      sku.templateId = 'custom';
+      renderTemplateSelector();
+      renderTemplateLinkedSkus();
+      renderAppItems();
+      showDrawerToast(`已取消「${sku.name}」与模板的关联，转为单品独立定价`, 'success');
+    }
+
+    function openBindSkuModal() {
+      const candidates = builderSkus.filter(s => s.templateId !== currentTplId);
+      openKopModal(`
+        <div style="padding:18px 22px;border-bottom:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:15px;font-weight:700;">关联应用与商品（批量继承模板价格）</h3>
+          <button onclick="closeKopModal()" style="font-size:16px;color:#64748B;">✕</button>
+        </div>
+        <div style="padding:16px 22px;max-height:360px;overflow-y:auto;">
+          <div style="font-size:11.5px;color:#64748B;margin-bottom:10px;">应用：<strong>Last Empire : War Z</strong>（勾选后将自动覆盖原单品价格）</div>
+          ${candidates.length ? candidates.map(s => `
+            <label style="display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border:1px solid #E2E8F0;border-radius:6px;margin-bottom:8px;cursor:pointer;">
+              <span style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;">
+                <input type="checkbox" class="bind-sku-chk" value="${s.id}" /> ${s.name} <span class="num" style="color:#64748B;font-weight:400;">(${s.id})</span>
+              </span>
+              <span class="num" style="font-size:12px;color:#475569;">当前 $${s.usd.toFixed(2)}</span>
+            </label>
+          `).join('') : '<div style="text-align:center;padding:20px;color:#64748B;font-size:12px;">当前应用所有商品均已关联此模板</div>'}
+        </div>
+        <div style="padding:14px 22px;border-top:1px solid #E2E8F0;display:flex;justify-content:flex-end;gap:8px;">
+          <button class="btn btn-outline" onclick="closeKopModal()">取消</button>
+          <button class="btn btn-primary" onclick="confirmBindSkus()">确认关联</button>
+        </div>
+      `);
+    }
+
+    function confirmBindSkus() {
+      const checked = Array.from(document.querySelectorAll('.bind-sku-chk:checked')).map(el => el.value);
+      const tpl = templateCatalog.find(t => t.id === currentTplId);
+      checked.forEach(id => {
+        const sku = builderSkus.find(s => s.id === id);
+        if (sku && tpl) { sku.templateId = tpl.id; sku.usd = tpl.baseUsd; }
+      });
+      closeKopModal();
+      renderTemplateSelector();
+      renderTemplateLinkedSkus();
+      renderAppItems();
+      renderBuilderSkus();
+      showDrawerToast(`已成功关联 ${checked.length} 个商品至「${tpl.name}」`, 'success');
+    }
+
+    function saveTemplateAndSyncSkus() {
+      const tpl = templateCatalog.find(t => t.id === currentTplId);
+      const newUsd = parseFloat(document.getElementById('baseUsdInput').value) || 99.99;
+      tpl.baseUsd = newUsd;
+      tpl.psych = document.getElementById('psychRound').checked;
+      let count = 0;
+      builderSkus.forEach(s => { if (s.templateId === currentTplId) { s.usd = newUsd; count++; } });
+      renderTemplateSelector();
+      renderAppItems();
+      renderBuilderSkus();
+      showDrawerToast(`已保存模板并批量同步 ${count} 个关联商品至线上商城！`, 'success');
+    }
+
+    function deleteCurrentTemplate() {
+      const linked = builderSkus.filter(s => s.templateId === currentTplId).length;
+      if (linked > 0) {
+        showDrawerToast(`防呆拦截：该模板仍关联 ${linked} 个在售商品，请先在「已关联商品」中取消关联后再删除`, 'error');
+        return;
+      }
+      const idx = templateCatalog.findIndex(t => t.id === currentTplId);
+      if (idx > -1 && templateCatalog.length > 1) {
+        const removed = templateCatalog.splice(idx, 1)[0];
+        currentTplId = templateCatalog[0].id;
+        renderTemplateSelector();
+        recalcPricing();
+        showDrawerToast(`已删除空模板「${removed.name}」`, 'success');
+      }
+    }
+
+    function openCreateTemplateModal() {
+      openKopModal(`
+        <div style="padding:18px 22px;border-bottom:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:15px;font-weight:700;">+ 创建定价模板</h3>
+          <button onclick="closeKopModal()" style="font-size:16px;color:#64748B;">✕</button>
+        </div>
+        <div style="padding:20px 22px;display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <label style="display:block;font-size:12px;color:#475569;margin-bottom:4px;">模板名称 *</label>
+            <input id="newTplName" class="inline-price-input" style="width:100%;text-align:left;" placeholder="例如：黑五大促 $29.99 档位模板" />
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;color:#475569;margin-bottom:4px;">默认基准价 (USD) *</label>
+            <input id="newTplUsd" type="number" step="0.01" class="inline-price-input num" style="width:100%;text-align:left;" value="29.99" />
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;padding-top:12px;border-top:1px solid #E2E8F0;">
+            <button class="btn btn-outline" onclick="closeKopModal()">取消</button>
+            <button class="btn btn-primary" onclick="submitCreateTemplate()">创建并配置各国价格</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function submitCreateTemplate() {
+      const name = document.getElementById('newTplName').value.trim();
+      const usd = parseFloat(document.getElementById('newTplUsd').value) || 29.99;
+      if (!name) { showDrawerToast('模板名称不能为空', 'error'); return; }
+      const id = 'tpl-' + Date.now();
+      templateCatalog.push({ id, name, baseUsd: usd, psych: true });
+      currentTplId = id;
+      closeKopModal();
+      renderTemplateSelector();
+      recalcPricing();
+      showDrawerToast(`已创建模板「${name}」，可继续在「已关联商品」中绑定 SKU`, 'success');
+    }
+
+    renderTemplateSelector();
+    renderDashChart();
+
+    // Interactive Dashboard Chart (Hover Crosshair + Date Tooltip)
+    function getDashChartData() {
+      if (isSandbox) {
+        return [
+          { x: 40, date: '2026-11-19', gmv: 420, net: 388, yGmv: 145, yNet: 148 },
+          { x: 135, date: '2026-11-20', gmv: 560, net: 512, yGmv: 138, yNet: 142 },
+          { x: 230, date: '2026-11-21', gmv: 490, net: 452, yGmv: 140, yNet: 144 },
+          { x: 325, date: '2026-11-22', gmv: 780, net: 718, yGmv: 126, yNet: 132 },
+          { x: 420, date: '2026-11-23', gmv: 640, net: 590, yGmv: 130, yNet: 135 },
+          { x: 515, date: '2026-11-24', gmv: 690, net: 635, yGmv: 118, yNet: 124 },
+          { x: 610, date: '2026-11-25', gmv: 630, net: 595, yGmv: 110, yNet: 116 }
+        ];
+      }
+      return [
+        { x: 40, date: '2026-11-19', gmv: 9240, net: 8260, yGmv: 120, yNet: 132 },
+        { x: 135, date: '2026-11-20', gmv: 14120, net: 12640, yGmv: 95, yNet: 108 },
+        { x: 230, date: '2026-11-21', gmv: 12350, net: 11040, yGmv: 105, yNet: 118 },
+        { x: 325, date: '2026-11-22', gmv: 19840, net: 17750, yGmv: 60, yNet: 76 },
+        { x: 420, date: '2026-11-23', gmv: 17420, net: 15590, yGmv: 72, yNet: 88 },
+        { x: 515, date: '2026-11-24', gmv: 25180, net: 22510, yGmv: 40, yNet: 58 },
+        { x: 610, date: '2026-11-25', gmv: 30300, net: 27102, yGmv: 28, yNet: 46 }
+      ];
+    }
+
+    function renderDashChart() {
+      const data = getDashChartData();
+      const gmvPts = data.map(d => `${d.x},${d.yGmv}`).join(' ');
+      const netPts = data.map(d => `${d.x},${d.yNet}`).join(' ');
+      document.getElementById('chartLineGmv').setAttribute('points', gmvPts);
+      document.getElementById('chartLineNet').setAttribute('points', netPts);
+      document.getElementById('chartArea').setAttribute('d', `M${data.map(d => `${d.x},${d.yGmv}`).join(' L')} L610,155 L40,155 Z`);
+      document.getElementById('chartAreaNet').setAttribute('d', `M${data.map(d => `${d.x},${d.yNet}`).join(' L')} L610,155 L40,155 Z`);
+      document.getElementById('chartDotsGmv').innerHTML = data.map(d => `<circle cx="${d.x}" cy="${d.yGmv}" r="3.5" stroke="#fff" stroke-width="1.5"/>`).join('');
+      document.getElementById('chartDotsNet').innerHTML = data.map(d => `<circle cx="${d.x}" cy="${d.yNet}" r="3" stroke="#fff" stroke-width="1.5"/>`).join('');
+      hideDashChartTooltip();
+    }
+
+    function handleDashChartHover(evt) {
+      const svg = document.getElementById('dashTrendSvg');
+      const rect = svg.getBoundingClientRect();
+      const relX = ((evt.clientX - rect.left) / rect.width) * 640;
+      const data = getDashChartData();
+      let closest = data[0], minDist = Infinity;
+      data.forEach(d => {
+        const dist = Math.abs(relX - d.x);
+        if (dist < minDist) { minDist = dist; closest = d; }
+      });
+
+      const crosshair = document.getElementById('chartCrosshair');
+      crosshair.setAttribute('x1', closest.x);
+      crosshair.setAttribute('x2', closest.x);
+      crosshair.style.opacity = '1';
+
+      const actGmv = document.getElementById('chartActiveGmv');
+      actGmv.setAttribute('cx', closest.x);
+      actGmv.setAttribute('cy', closest.yGmv);
+      actGmv.style.opacity = '1';
+
+      const actNet = document.getElementById('chartActiveNet');
+      actNet.setAttribute('cx', closest.x);
+      actNet.setAttribute('cy', closest.yNet);
+      actNet.style.opacity = '1';
+
+      const tip = document.getElementById('chartTooltip');
+      const marginRate = ((closest.net / closest.gmv) * 100).toFixed(1);
+      tip.innerHTML = `
+        <div style="font-size:11.5px;color:#64748B;font-weight:600;margin-bottom:6px;text-align:center;" class="num">${closest.date}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:12px;margin-bottom:4px;">
+          <span style="display:inline-flex;align-items:center;gap:6px;color:#475569;"><span style="width:7px;height:7px;border-radius:50%;background:#10B981;"></span>净收入</span>
+          <strong class="num" style="color:#0F172A;">$${closest.net.toLocaleString('en-US')}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:12px;margin-bottom:4px;">
+          <span style="display:inline-flex;align-items:center;gap:6px;color:#475569;"><span style="width:7px;height:7px;border-radius:50%;background:#5B4EF5;"></span>销售额</span>
+          <strong class="num" style="color:#0F172A;">$${closest.gmv.toLocaleString('en-US')}</strong>
+        </div>
+        <div style="border-top:1px dashed #E2E8F0;margin-top:5px;padding-top:4px;font-size:10.5px;color:#047857;display:flex;justify-content:space-between;" class="num">
+          <span>净留存率</span><strong>${marginRate}%</strong>
+        </div>
+      `;
+      const pctX = (closest.x / 640) * 100;
+      const clampedLeft = Math.max(14, Math.min(86, pctX));
+      tip.style.left = clampedLeft + '%';
+      tip.style.top = Math.max(0, closest.yGmv - 78) + 'px';
+      tip.classList.add('visible');
+    }
+
+    function hideDashChartTooltip() {
+      document.getElementById('chartCrosshair').style.opacity = '0';
+      document.getElementById('chartActiveGmv').style.opacity = '0';
+      document.getElementById('chartActiveNet').style.opacity = '0';
+      document.getElementById('chartTooltip').classList.remove('visible');
+    }
+
+    // Deep-link support from case-study.html (?tab=settlement, etc.)
+    function openQrPreviewModal() {
+      openKopModal(`
+        <div style="background:#1E2230;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:15px;font-weight:700;">📱 手机扫码预览商城 (H5 Draft)</h3>
+          <button onclick="closeKopModal()" style="color:#94A3B8;font-size:16px;">✕</button>
+        </div>
+        <div style="padding:22px;text-align:center;">
+          <div style="width:148px;height:148px;margin:0 auto 12px;padding:10px;border-radius:12px;border:1px solid #E2E8F0;background:#fff;display:flex;align-items:center;justify-content:center;">
+            <svg width="120" height="120" viewBox="0 0 24 24" fill="#0F172A">
+              <path d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm9-2h2v2h-2v-2zm3 0h4v2h-4v-2zm-3 3h4v2h-4v-2zm5 0h2v4h-2v-4zm-5 3h3v2h-3v-2z"/>
+            </svg>
+          </div>
+          <div style="font-size:12.5px;font-weight:700;color:#0F172A;margin-bottom:4px;">Last Empire 官方直充站 · 临时预览链接</div>
+          <div class="mono" style="font-size:11px;color:#5B4EF5;background:#EEF0FF;padding:6px 10px;border-radius:6px;margin-bottom:14px;">https://preview.kopstore.app/last-empire?v=draft</div>
+          <div style="display:flex;gap:8px;justify-content:center;">
+            <button class="btn btn-outline" onclick="navigator.clipboard?.writeText('https://preview.kopstore.app/last-empire?v=draft');closeKopModal();showDrawerToast('已复制移动端预览链接','success')">复制链接</button>
+            <button class="btn btn-primary" onclick="closeKopModal();setViewport('mobile')">切换画布至移动端</button>
+          </div>
+        </div>
+      `);
+    }
+
+    const heroBgPresets = [
+      { label: '经典深空紫渐变', css: 'linear-gradient(135deg, #1E1B4B 0%, #312E81 55%, #0F172A 100%)' },
+      { label: '星际战舰光影', css: 'radial-gradient(circle at 20% 25%, rgba(91,78,245,0.55), transparent 55%), linear-gradient(135deg, #0B0E17, #1E293B)' },
+      { label: '翡翠暗金赛季', css: 'radial-gradient(circle at 80% 30%, rgba(16,185,129,0.35), transparent 55%), linear-gradient(135deg, #064E3B, #0F172A)' },
+      { label: '熔岩远征主题', css: 'radial-gradient(circle at 75% 25%, rgba(245,158,11,0.38), transparent 55%), linear-gradient(135deg, #451A03, #18181B)' }
+    ];
+
+    function openHeroBgImageModal() {
+      openKopModal(`
+        <div style="background:#1E2230;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:14.5px;font-weight:700;">🖼️ 页头与主视觉 · 背景图片设置</h3>
+          <button onclick="closeKopModal()" style="color:#94A3B8;font-size:16px;">✕</button>
+        </div>
+        <div style="padding:18px 20px;display:flex;flex-direction:column;gap:12px;">
+          <div style="font-size:12px;color:#475569;font-weight:600;">选择素材库主题图（支持 661×200 安全区防遮挡）</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            ${heroBgPresets.map((p, idx) => `
+              <button type="button" onclick="document.getElementById('storeHeroBlock').style.background='${p.css}';closeKopModal();showDrawerToast('已应用主视觉背景：${p.label}','success')" style="text-align:left;padding:8px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;cursor:pointer;">
+                <div style="height:44px;border-radius:5px;background:${p.css};margin-bottom:6px;"></div>
+                <div style="font-size:11.5px;font-weight:700;color:#0F172A;">${p.label}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    function duplicateStoreGroup() {
+      const src = storeGroups[storeGroups.length - 1];
+      storeGroups.push({ ...src, title: src.title.replace(/（副本）$/, '') + '（副本）' });
+      renderBuilderInspector();
+      renderBuilderSkus();
+      if (typeof showDrawerToast === 'function') showDrawerToast('已创建商店区块副本', 'success');
+    }
+
+    function confirmDeleteStoreSection() {
+      openKopModal(`
+        <div style="padding:20px 22px;">
+          <h3 style="font-size:15px;font-weight:700;margin-bottom:8px;">⚠️ 确认删除商店区块？</h3>
+          <p style="font-size:13px;color:#475569;margin-bottom:18px;">如删除区块将清空当前画布内的商品组配置（不会删除中台真实 SKU 数据），确定继续？</p>
+          <div style="display:flex;justify-content:flex-end;gap:10px;">
+            <button class="btn btn-outline" onclick="closeKopModal()">保留</button>
+            <button class="btn" style="background:#EF4444;color:#fff;" onclick="storeGroups=[{title:'默认商品组（已重置）',type:'全部类型',category:'全部',sort:'hot'}];closeKopModal();renderBuilderInspector();renderBuilderSkus();showDrawerToast('已重置并移除原商店区块配置','success')">确认删除</button>
+          </div>
+        </div>
+      `);
+    }
+
+    const publishHistory = [
+      { ver: 'v2.4 (当前线上)', time: '2026-11-29 18:20:14', author: 'Sharon (运营)', note: '更新热销礼包排序与 PayPay 返利标语' },
+      { ver: 'v2.3', time: '2026-11-28 14:05:42', author: 'Sharon (运营)', note: '新增新服活动图文区块 (392×240)' },
+      { ver: 'v2.2', time: '2026-11-25 09:41:10', author: 'Alex (商业化)', note: '同步全球标准汇率模板 (10+ 国家)' }
+    ];
+
+    function openPublishHistoryModal() {
+      openKopModal(`
+        <div style="background:#1E2230;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:15px;font-weight:700;">📜 发布历史与秒级回滚（保留最近 10 版）</h3>
+          <button onclick="closeKopModal()" style="color:#94A3B8;font-size:16px;">✕</button>
+        </div>
+        <div style="padding:18px 20px;display:flex;flex-direction:column;gap:10px;max-height:360px;overflow-y:auto;">
+          ${publishHistory.map((h, i) => `
+            <div style="border:1px solid #E2E8F0;border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:${i===0?'#F0FDF4':'#FFFFFF'};">
+              <div>
+                <div style="font-size:12.5px;font-weight:700;color:#0F172A;">${h.ver} <span class="num" style="font-weight:500;color:#64748B;font-size:11px;margin-left:6px;">${h.time}</span></div>
+                <div style="font-size:11.5px;color:#475569;margin-top:2px;">${h.author} · ${h.note}</div>
+              </div>
+              ${i === 0
+                ? '<span style="font-size:11px;font-weight:700;color:#047857;">线上生效中</span>'
+                : `<button class="btn btn-outline" style="padding:4px 10px;font-size:11.5px;" onclick="closeKopModal();showDrawerToast('已回滚并发布至 ${h.ver}（JSON Schema 指针已切换）','success')">一键回滚</button>`}
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    (function initDeepLinkTab() {
+      const params = new URLSearchParams(window.location.search);
+      const targetTab = params.get('tab');
+      const validTabs = ['dashboard', 'pricing', 'transactions', 'settlement', 'apps', 'builder'];
+      if (targetTab && validTabs.includes(targetTab)) {
+        const btn = document.querySelector('.sidebar .nav-item[data-tab="' + targetTab + '"]');
+        switchTab(targetTab, btn);
+      }
+    })();
+  </script>
+</body>
+</html>

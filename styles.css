@@ -434,6 +434,46 @@ input:focus-visible,
 
 .text-button:hover [data-lucide] { transform: translate(2px, -2px); }
 
+.button-proto {
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--blue);
+  border: 1px solid rgba(37, 99, 235, 0.9);
+  box-shadow:
+    0 1px 2px rgba(37, 99, 235, 0.22),
+    0 8px 18px -10px rgba(37, 99, 235, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.button-proto:hover {
+  color: #ffffff;
+  background: var(--blue-hover);
+  transform: translateY(-1px);
+  box-shadow:
+    0 2px 4px rgba(37, 99, 235, 0.24),
+    0 12px 24px -12px rgba(37, 99, 235, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.button-proto:active { transform: translateY(0); }
+
+.button-proto [data-lucide] {
+  width: 14px;
+  height: 14px;
+}
+
 /* ==========================================================================
    Hero Section
    ========================================================================== */

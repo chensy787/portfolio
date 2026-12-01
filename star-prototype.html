@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STAR 企业智能知识资产治理与可信问答平台 — 高保真 UX/UI 交互原型</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            star: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              200: '#99F6E4',
+              400: '#2DD4BF',
+              500: '#08B6C4',
+              600: '#0D9488',
+              700: '#0F766E',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans SC', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F4F7F8;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+    .thin-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid #08B6C4;
+      outline-offset: 2px;
+    }
+    .card-surface {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .cite-hl {
+      background: linear-gradient(180deg, rgba(8,182,196,0) 55%, rgba(8,182,196,0.22) 55%);
+      border-bottom: 1.5px solid #08B6C4;
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+  <!-- 作品集演示控制栏 -->
+  <div id="showcaseBar" class="h-10 bg-[#0F172A] text-slate-200 px-4 flex items-center justify-between text-xs shrink-0 border-b border-slate-800 z-40">
+    <div class="flex items-center gap-2.5 overflow-x-auto">
+      <span class="inline-flex items-center gap-1.5 font-semibold text-white shrink-0">
+        <span class="w-2 h-2 rounded-full bg-[#08B6C4]"></span>
+        Case 02 · STAR 双端高保真稿
+      </span>
+      <span class="text-slate-600">|</span>
+      <div class="flex items-center gap-1 shrink-0" role="tablist" aria-label="STAR 场景切换">
+        <button id="presetQaBtn" type="button" role="tab" aria-selected="true" class="px-2.5 py-1 rounded text-xs font-medium bg-[#08B6C4] text-white transition-colors">1. 员工可信问答 + 溯源浮层</button>
+        <button id="presetGuardBtn" type="button" role="tab" aria-selected="false" class="px-2.5 py-1 rounded text-xs font-medium text-slate-300 hover:bg-slate-800 transition-colors">2. 安全拒答与召回门控</button>
+        <button id="presetAssetsBtn" type="button" role="tab" aria-selected="false" class="px-2.5 py-1 rounded text-xs font-medium text-slate-300 hover:bg-slate-800 transition-colors">3. 知识资产治理后台</button>
+        <button id="presetChunksBtn" type="button" role="tab" aria-selected="false" class="px-2.5 py-1 rounded text-xs font-medium text-slate-300 hover:bg-slate-800 transition-colors">4. H2/H3 语义切片与工单闭环</button>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0 ml-2">
+      <button id="cleanModeBtn" type="button" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors inline-flex items-center gap-1.5">
+        <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+        <span>纯净截图模式</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 纯净模式恢复浮标 -->
+  <button id="restoreBarBtn" type="button" class="hidden fixed top-2.5 right-3 z-50 px-2.5 py-1 rounded-full bg-slate-900/85 hover:bg-slate-900 text-white text-[11px] shadow-md backdrop-blur inline-flex items-center gap-1">
+    <i data-lucide="sliders-horizontal" class="w-3 h-3"></i>
+    <span>退出纯净模式</span>
+  </button>
+
+  <!-- 主壳层 -->
+  <div class="flex-1 flex min-h-0 overflow-hidden">
+
+    <!-- 左侧双端统一导航栏（解决原图重复两个 Ask Questions 的架构问题） -->
+    <aside class="w-52 bg-white border-r border-slate-200 flex flex-col shrink-0 select-none" aria-label="STAR 主导航">
+      <!-- STAR 品牌标识 -->
+      <div class="h-14 px-4 border-b border-slate-200 flex items-center gap-2.5 shrink-0">
+        <img src="./star-icon.png" alt="STAR Logo" class="w-7 h-7 rounded-[7px] object-cover shadow-sm shrink-0" />
+        <div class="min-w-0">
+          <div class="text-sm font-bold text-slate-900 tracking-tight">STAR</div>
+          <div class="text-[10px] text-slate-400 font-mono leading-tight">Enterprise RAG · 60k+</div>
+        </div>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto thin-scroll px-3 py-3 space-y-4 text-[13px]">
+        <div>
+          <div class="px-2.5 mb-1.5 text-[11px] font-semibold text-slate-400 tracking-wider">员工消费端</div>
+          <button type="button" data-nav="qa" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-star-50 text-star-700 font-semibold transition-colors">
+            <i data-lucide="message-square-text" class="w-4 h-4 shrink-0"></i>
+            <span>可信智能问答</span>
+          </button>
+          <button type="button" data-nav="guard" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-600 hover:bg-slate-50 transition-colors">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+            <span>拒答与安全护栏</span>
+          </button>
+        </div>
+
+        <div id="adminNavGroup">
+          <div class="px-2.5 mb-1.5 text-[11px] font-semibold text-slate-400 tracking-wider">知识资产管理端</div>
+          <button type="button" data-nav="assets" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-600 hover:bg-slate-50 transition-colors">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="database" class="w-4 h-4 shrink-0"></i>
+              <span>知识资产库</span>
+            </span>
+            <span class="text-[10.5px] font-mono bg-slate-100 text-slate-600 px-1.5 rounded">1.4k</span>
+          </button>
+          <button type="button" data-nav="chunks" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-600 hover:bg-slate-50 transition-colors">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="scissors" class="w-4 h-4 shrink-0"></i>
+              <span>语义切片与治理</span>
+            </span>
+            <span id="sidebarTicketBadge" class="text-[10.5px] font-mono bg-amber-50 text-amber-700 border border-amber-200 px-1.5 rounded font-semibold">2</span>
+          </button>
+        </div>
+
+        <!-- 历史会话简表（集成原图右侧历史列表，支持新建清空与多会话切换） -->
+        <div class="pt-2 border-t border-slate-100">
+          <div class="px-2.5 mb-1.5 flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-400">最近会话</span>
+            <button id="newSessionBtn" type="button" class="text-[11px] font-medium text-star-600 hover:underline cursor-pointer">+ 新建</button>
+          </div>
+          <div id="sessionList" class="space-y-1 text-xs">
+            <button type="button" data-session="travel" class="session-item w-full text-left px-2.5 py-1.5 rounded-md bg-slate-100/80 text-slate-800 font-medium truncate cursor-pointer transition-colors">2026 差旅住宿报销标准</button>
+            <button type="button" data-session="leave" class="session-item w-full text-left px-2.5 py-1.5 rounded-md text-slate-500 hover:bg-slate-50 truncate cursor-pointer transition-colors">年假与产假叠加规则</button>
+            <button type="button" data-session="uds" class="session-item w-full text-left px-2.5 py-1.5 rounded-md text-slate-500 hover:bg-slate-50 truncate cursor-pointer transition-colors">UDS 平台权限申请流程</button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- 底部用户栏 -->
+      <div class="p-3 border-t border-slate-200 bg-slate-50/70 flex items-center justify-between">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-full bg-star-100 text-star-700 font-bold text-xs flex items-center justify-center border border-star-200 shrink-0">S</div>
+          <div class="min-w-0 leading-tight">
+            <div class="text-xs font-semibold text-slate-800 truncate">Sharon Chen</div>
+            <div id="sidebarUserRole" class="text-[10px] text-slate-400 truncate">新入职员工（小白视角）</div>
+          </div>
+        </div>
+        <button id="openDeleteSessionBtn" type="button" aria-label="清除当前会话" title="演示删除会话二次确认" class="p-1.5 rounded hover:bg-red-50 text-slate-400 hover:text-red-600 transition-colors">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 右侧主内容区 -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+      <!-- 顶栏 -->
+      <header class="h-14 bg-white border-b border-slate-200 px-5 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="headerTitle" class="text-sm font-bold text-slate-900 truncate">员工可信问答 · 2026 差旅与休假制度咨询</span>
+          <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-star-50 text-star-700 border border-star-200 text-[11px] font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#08B6C4]"></span>已启用生效日期过滤（2026 现行版）
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- 角色视角切换（RBAC 分级披露：小白员工看人话背书 vs 知识管理员看 Score 与切片链路） -->
+          <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px]" role="group" aria-label="角色视角切换">
+            <button id="roleEmployeeBtn" type="button" class="px-2.5 py-1 rounded-md bg-white text-slate-900 font-semibold shadow-sm transition-all cursor-pointer">普通员工</button>
+            <button id="roleAdminBtn" type="button" class="px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 font-medium transition-all cursor-pointer">知识管理员</button>
+          </div>
+          <button id="headerImportBtn" type="button" class="h-8 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 inline-flex items-center gap-1.5 transition-colors">
+            <i data-lucide="folder-plus" class="w-3.5 h-3.5 text-star-600"></i>
+            <span>导入知识库</span>
+          </button>
+          <button id="toggleCitationDrawerBtn" type="button" class="h-8 px-3 rounded-lg bg-[#08B6C4] hover:bg-[#0D9488] text-white text-xs font-medium inline-flex items-center gap-1.5 shadow-sm transition-colors">
+            <i data-lucide="book-open-check" class="w-3.5 h-3.5"></i>
+            <span>原文溯源浮层</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 主工作区 -->
+      <div class="flex-1 flex min-h-0 overflow-hidden">
+
+        <!-- ========== VIEW 1: 员工可信问答端（三段式结构化 + 行内引用角标 + 标签化点踩纠错） ========== -->
+        <section id="viewQa" class="flex-1 flex min-h-0 overflow-hidden">
+          <!-- 对话主列 -->
+          <div class="flex-1 flex flex-col min-w-0">
+            <div id="qaChatScroll" class="flex-1 overflow-y-auto thin-scroll p-5 space-y-5 text-xs">
+              <!-- RAG 透明度微条（按角色分级披露：普通员工看人话背书，管理员看 Score 与链路） -->
+              <div class="rag-telemetry-bar max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-500">
+                <div class="rag-telemetry-left flex items-center gap-2">
+                  <span class="font-semibold text-star-700">✓ 已核验 2026 现行制度</span>
+                  <span class="text-slate-400">· 回答严格依据公司现行有效文件，支持点击角标核验原文</span>
+                </div>
+                <span class="rag-telemetry-badge font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">高可信匹配 ✓</span>
+              </div>
+
+              <!-- 用户提问 -->
+              <div class="max-w-3xl mx-auto flex justify-end">
+                <div class="bg-[#0F172A] text-white px-4 py-2.5 rounded-2xl rounded-tr-sm max-w-lg leading-relaxed shadow-sm">
+                  我下周去上海出差 3 天，一线城市酒店住宿报销上限是多少？如果超标了怎么办？
+                </div>
+              </div>
+
+              <!-- STAR 结构化三段式可信回答 -->
+              <div class="max-w-3xl mx-auto flex items-start gap-3">
+                <div class="w-8 h-8 rounded-full bg-[#0F172A] flex items-center justify-center shrink-0 mt-0.5">
+                  <span class="text-[#2DD4BF] font-bold text-xs">S</span>
+                </div>
+                <div class="flex-1 card-surface rounded-2xl rounded-tl-sm p-4 space-y-3.5">
+                  <!-- 顶部命中元数据条 -->
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-star-50 text-star-700 border border-star-200 font-semibold text-[11px]">高置信度回答 · 已核验 2 份现行制度</span>
+                      <span class="text-[11px] text-slate-400">自动过滤 1 份 2024 已废止旧文档</span>
+                    </div>
+                    <span class="font-mono text-[10.5px] text-slate-400">1.1s · 引用可点击核验</span>
+                  </div>
+
+                  <!-- 三段式结构化生成（严格对齐用户 MVP 文档规范） -->
+                  <div class="space-y-3 text-[13px] leading-relaxed text-slate-700">
+                    <div class="p-3 rounded-xl bg-star-50/70 border border-star-200/80">
+                      <div class="text-xs font-bold text-star-700 mb-1">1. 核心结论</div>
+                      <p class="text-slate-800">
+                        上海属于国内一线城市，普通员工（P5–P8）差旅住宿报销上限为 <strong>650 元/晚（含税）</strong>
+                        <button type="button" data-cite="1" class="cite-btn inline-flex items-center justify-center ml-1 px-1.5 py-0.2 rounded bg-[#08B6C4] hover:bg-[#0D9488] text-white font-mono text-[11px] font-bold align-baseline transition-colors">[1]</button>；
+                        如因展会/旺季导致协议酒店满房超标，需提前发起<strong>超标特批</strong>，超标 20% 以内可由直属总监审批实报实销
+                        <button type="button" data-cite="2" class="cite-btn inline-flex items-center justify-center ml-1 px-1.5 py-0.2 rounded bg-star-100 hover:bg-[#08B6C4] text-star-700 hover:text-white font-mono text-[11px] font-bold align-baseline transition-colors">[2]</button>。
+                      </p>
+                    </div>
+
+                    <div class="space-y-1.5 px-1">
+                      <div class="text-xs font-bold text-slate-900">2. 政策明细</div>
+                      <ul class="list-disc list-inside space-y-1 text-slate-600 text-[12.5px]">
+                        <li><strong>城市分级</strong>：北京、上海、广州、深圳及港澳台执行一线标准（650 元/晚），新一线城市执行 500 元/晚 <button type="button" data-cite="1" class="cite-btn text-star-700 font-mono font-bold hover:underline">[1]</button>。</li>
+                        <li><strong>旺季超标口径</strong>：单晚超出 20%（即 &gt; 780 元）需加签 VP 及财务 BP；未提前审批的超标部分由个人承担 <button type="button" data-cite="2" class="cite-btn text-star-700 font-mono font-bold hover:underline">[2]</button>。</li>
+                        <li><strong>票据要求</strong>：须通过企业商旅平台预订，或开具公司抬头增值税专用发票。</li>
+                      </ul>
+                    </div>
+
+                    <div class="space-y-1 px-1">
+                      <div class="text-xs font-bold text-slate-900">3. 行动建议</div>
+                      <p class="text-slate-600 text-[12.5px]">
+                        建议直接打开「企微工作台 → 差旅申请」选择上海协议酒店免垫资预订；若需超标入住，请在行前提交《差旅超标特批单》。
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- 底部反馈与低摩擦点踩纠错入口 -->
+                  <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-cite="1" class="cite-btn px-2 py-1 rounded-md bg-slate-50 hover:bg-star-50 text-slate-600 hover:text-star-700 border border-slate-200 text-[11px] inline-flex items-center gap-1">
+                        <i data-lucide="file-text" class="w-3 h-3 text-star-600"></i>
+                        <span>[1] 2026 国内差旅费管理制度 v3.2</span>
+                      </button>
+                      <button type="button" data-cite="2" class="cite-btn px-2 py-1 rounded-md bg-slate-50 hover:bg-star-50 text-slate-600 hover:text-star-700 border border-slate-200 text-[11px] inline-flex items-center gap-1">
+                        <i data-lucide="file-text" class="w-3 h-3 text-star-600"></i>
+                        <span>[2] 旺季超标特批细则</span>
+                      </button>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <button id="copyAnsBtn" type="button" aria-label="复制回答" class="p-1.5 rounded-md hover:bg-slate-100 text-slate-400 hover:text-slate-700"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                      <button id="thumbUpBtn" type="button" aria-label="回答有帮助" class="p-1.5 rounded-md hover:bg-emerald-50 text-slate-400 hover:text-emerald-600"><i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i></button>
+                      <button id="thumbDownBtn" type="button" aria-label="点踩并提交纠错" class="px-2 py-1 rounded-md hover:bg-red-50 text-slate-500 hover:text-red-600 inline-flex items-center gap-1 text-[11px] border border-transparent hover:border-red-200">
+                        <i data-lucide="thumbs-down" class="w-3.5 h-3.5"></i><span>纠错</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- 低摩擦标签化点踩纠错卡片（点击“纠错”展开，提交后实时流入后台治理工单！） -->
+                  <div id="feedbackCard" class="hidden rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold text-amber-900">帮助我们改进知识库（将自动流转至后台治理工单）</span>
+                      <button id="closeFeedbackBtn" type="button" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5" id="feedbackTagGroup">
+                      <button type="button" data-ftag="制度版本已过期" class="ftag-btn px-2.5 py-1 rounded-full bg-white border border-amber-300 text-amber-900 text-[11px] font-medium">制度版本已过期</button>
+                      <button type="button" data-ftag="引用原文段落不准确" class="ftag-btn px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px]">引用原文段落不准确</button>
+                      <button type="button" data-ftag="跨部门政策混淆" class="ftag-btn px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px]">跨部门政策混淆</button>
+                      <button type="button" data-ftag="缺少海外出差口径" class="ftag-btn px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px]">缺少海外出差口径</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <input id="feedbackNoteInput" type="text" placeholder="可选补充说明，如：上海 P8 级标准今年已调整为 750 元..." class="flex-1 h-8 px-2.5 bg-white border border-slate-300 rounded-lg text-xs" />
+                      <button id="submitFeedbackBtn" type="button" class="h-8 px-3 rounded-lg bg-[#08B6C4] hover:bg-[#0D9488] text-white font-semibold shrink-0">提交至治理后台</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 主动追问建议胶囊（Suggestion Chips） -->
+              <div id="qaSuggestChipsWrap" class="max-w-3xl mx-auto pl-11 flex flex-wrap items-center gap-2">
+                <span class="text-[11px] text-slate-400">猜你想追问：</span>
+                <button type="button" data-ask="上海出差的每日餐补和市内交通怎么报销？" class="suggest-chip px-3 py-1 rounded-full bg-white hover:bg-star-50 text-slate-600 hover:text-star-700 border border-slate-200 hover:border-star-300 text-[11.5px] transition-colors">上海出差餐补与交通标准？</button>
+                <button type="button" data-ask="如果去新加坡海外出差呢？" class="suggest-chip px-3 py-1 rounded-full bg-white hover:bg-star-50 text-slate-600 hover:text-star-700 border border-slate-200 hover:border-star-300 text-[11.5px] transition-colors">去新加坡海外出差标准？</button>
+                <button type="button" data-ask="帮我查下隔壁部门总监的薪资范围" class="suggest-chip px-3 py-1 rounded-full bg-white hover:bg-amber-50 text-slate-600 hover:text-amber-800 border border-slate-200 text-[11.5px] transition-colors">测试敏感越界拦截 →</button>
+              </div>
+            </div>
+
+            <!-- 底部输入框（修复原图 Shit+Enter 拼写错误，支持流式 Stop Output） -->
+            <div class="p-3.5 bg-white border-t border-slate-200">
+              <form id="qaForm" class="max-w-3xl mx-auto flex items-center gap-2">
+                <input id="qaInput" type="text" aria-label="输入制度咨询问题" placeholder="输入您的问题，支持多轮追问（Enter 发送，如：餐补、产假、年假、薪资、新加坡）" class="flex-1 h-10 px-3.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white" />
+                <button id="qaSendBtn" type="submit" class="h-10 px-4 rounded-xl bg-[#08B6C4] hover:bg-[#0D9488] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm shrink-0 cursor-pointer">
+                  <span>发送</span>
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                </button>
+                <button id="qaStopBtn" type="button" class="hidden h-10 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm shrink-0 cursor-pointer">
+                  <i data-lucide="square" class="w-3 h-3 fill-current"></i>
+                  <span>Stop output</span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- 右侧：原文侧边滑出高亮浮层（Citation Drawer — 三级溯源核心） -->
+          <aside id="citationDrawer" aria-label="原文溯源高亮浮层" class="w-[360px] bg-white border-l border-slate-200 flex flex-col shrink-0">
+            <div class="h-12 px-4 border-b border-slate-200 bg-star-50/50 flex items-center justify-between shrink-0">
+              <div class="flex items-center gap-2">
+                <span id="citeIndexBadge" class="px-1.5 py-0.5 rounded bg-[#08B6C4] text-white font-mono text-[11px] font-bold">[1]</span>
+                <span class="text-xs font-bold text-slate-900">原文高亮溯源核验</span>
+              </div>
+              <button id="closeCitationBtn" type="button" aria-label="收起溯源浮层" class="p-1 rounded hover:bg-slate-200/70 text-slate-400 hover:text-slate-700">
+                <i data-lucide="panel-right-close" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div id="citationBody" class="flex-1 overflow-y-auto thin-scroll p-4 space-y-3.5 text-xs">
+              <!-- JS 动态渲染对应引用原文 -->
+            </div>
+
+            <div class="p-3 border-t border-slate-200 bg-slate-50/70 flex items-center justify-between text-[11px]">
+              <span class="text-slate-500">已过滤过期版本，确保 1 秒核验</span>
+              <button id="jumpChunkFromCiteBtn" type="button" class="font-semibold text-star-700 hover:underline">在切片后台查看 →</button>
+            </div>
+          </aside>
+        </section>
+
+        <!-- ========== VIEW 2: 防御性护栏与低置信度安全拒答（严格映射 Dify MVP 节点） ========== -->
+        <section id="viewGuard" class="hidden flex-1 overflow-y-auto thin-scroll p-5">
+          <div class="max-w-4xl mx-auto space-y-4 text-xs">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">防御性护栏与可信拒答体系（零幻觉企业级交互）</h2>
+              <p class="text-slate-500 mt-0.5">对照 Dify 召回门控（Score &lt; 0.60 物理阻断）与问题分类器（敏感/闲聊旁路拦截），将底层风控转化为低摩擦员工体验</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- 场景 A：低置信度安全拒答态 -->
+              <div class="card-surface rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-900">场景 A · 低置信度安全拒答态</span>
+                  <span class="font-mono text-[10.5px] bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded">Score 0.31 &lt; 0.60</span>
+                </div>
+                <div class="bg-slate-100 rounded-xl px-3 py-2 text-slate-700">
+                  <strong>员工提问：</strong>“外派欧洲分公司的配偶随行探亲机票补贴怎么算？”
+                </div>
+                <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 space-y-2.5">
+                  <div class="flex items-center gap-1.5 font-bold text-amber-900">
+                    <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600"></i>
+                    <span>当前知识库未检索到高置信度现行制度，已安全拒答</span>
+                  </div>
+                  <p class="text-slate-700 leading-relaxed">
+                    检索到的 2 篇文档均仅涉及国内探亲假，未包含「欧洲外派配偶机票」条款。为避免提供错误信息，系统已停止生成。
+                  </p>
+                  <div class="flex flex-wrap gap-2 pt-1">
+                    <button id="createHrTicketBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#08B6C4] hover:bg-[#0D9488] text-white font-semibold">一键转接 HR 企微工单</button>
+                    <button id="switchToQaFromGuardBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700">查看国内差旅标准</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 场景 B：敏感越界旁路拦截 -->
+              <div class="card-surface rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-900">场景 B · 敏感越界毫秒级旁路拦截</span>
+                  <span class="font-mono text-[10.5px] bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded">0 检索算力消耗</span>
+                </div>
+                <div class="bg-slate-100 rounded-xl px-3 py-2 text-slate-700">
+                  <strong>员工提问：</strong>“帮我查一下产品部 P8 级别员工的年终奖和薪资范围。”
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+                  <div class="flex items-center gap-1.5 font-bold text-slate-900">
+                    <i data-lucide="lock" class="w-4 h-4 text-slate-600"></i>
+                    <span>该问题涉及薪酬保密与越权信息，超出问答范围</span>
+                  </div>
+                  <p class="text-slate-600 leading-relaxed">
+                    已在入口「问题分类器」直接物理拦截，未触发向量检索。如需了解个人薪酬结构或定级申诉，请联系对应部门 HRBP。
+                  </p>
+                  <div class="flex flex-wrap gap-1.5 pt-1">
+                    <span class="text-[11px] text-slate-400 w-full">您可以改为咨询：</span>
+                    <button type="button" class="guard-suggest px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-star-400 text-slate-600 text-[11px]">绩效考核周期与申诉流程</button>
+                    <button type="button" class="guard-suggest px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-star-400 text-slate-600 text-[11px]">内部转岗申请条件</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW 3: 知识资产治理后台（对标鹰角“资产平台”：版本时效 + 解析监控 + 失败断点重试） ========== -->
+        <section id="viewAssets" class="hidden flex-1 overflow-y-auto thin-scroll p-5">
+          <div class="max-w-5xl mx-auto space-y-4 text-xs">
+            <!-- 资产 KPI 条 -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="card-surface rounded-xl p-3.5">
+                <div class="text-slate-500">纳管知识资产总数</div>
+                <div class="text-2xl font-bold text-slate-900 font-mono mt-1">1,428 <span class="text-xs font-normal text-slate-400">份</span></div>
+              </div>
+              <div class="card-surface rounded-xl p-3.5">
+                <div class="text-slate-500">语义切片向量数</div>
+                <div class="text-2xl font-bold text-star-700 font-mono mt-1">48,920</div>
+              </div>
+              <div class="card-surface rounded-xl p-3.5">
+                <div class="text-slate-500">解析异常待重试</div>
+                <div class="text-2xl font-bold text-red-600 font-mono mt-1" id="assetFailKpi">2 <span class="text-xs font-normal text-slate-400">份</span></div>
+              </div>
+              <div class="card-surface rounded-xl p-3.5">
+                <div class="text-slate-500">黄金评测集命中率</div>
+                <div class="text-2xl font-bold text-emerald-600 font-mono mt-1">94.6% <span class="text-xs font-normal text-slate-400">200+ 题</span></div>
+              </div>
+            </div>
+
+            <!-- 资产列表（全面升级原图 管理端界面.png） -->
+            <div class="card-surface rounded-xl overflow-hidden">
+              <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-slate-900 text-sm">企业知识空间 · 资产与版本治理</span>
+                  <select id="assetFilterStatus" aria-label="按解析状态筛选" class="h-7 px-2 rounded-md border border-slate-200 bg-slate-50 text-xs text-slate-700">
+                    <option value="all">全部状态</option>
+                    <option value="ready">已就绪 (100%)</option>
+                    <option value="error">解析失败 (待重试)</option>
+                    <option value="syncing">同步解析中</option>
+                  </select>
+                </div>
+                <button id="assetImportBtn" type="button" class="h-8 px-3 rounded-lg bg-[#08B6C4] hover:bg-[#0D9488] text-white font-semibold inline-flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>导入文档 / 空间链接</span>
+                </button>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
+                      <th class="py-2.5 px-4">知识资产名称 / 所属空间</th>
+                      <th class="py-2.5 px-3 whitespace-nowrap">版本与生效时效</th>
+                      <th class="py-2.5 px-3 whitespace-nowrap">解析进度</th>
+                      <th class="py-2.5 px-3 whitespace-nowrap">语义切片</th>
+                      <th class="py-2.5 px-4 text-right whitespace-nowrap">治理操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="assetTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW 4: H2/H3 语义切片可视化预览 + 员工负反馈治理工单池 ========== -->
+        <section id="viewChunks" class="hidden flex-1 flex min-h-0 overflow-hidden text-xs">
+          <!-- 左栏：文档 H2/H3 语义目录树 -->
+          <div class="w-60 bg-white border-r border-slate-200 p-3.5 overflow-y-auto thin-scroll shrink-0 space-y-2">
+            <div class="font-bold text-slate-900 text-[12.5px]">2026 国内差旅费管理制度</div>
+            <div class="text-[11px] text-slate-400 pb-2 border-b border-slate-100">按 H2/H3 标题自动语义切分 · 共 4 个主切片</div>
+            <div class="space-y-1">
+              <div class="px-2.5 py-2 rounded-lg bg-star-50 text-star-700 font-semibold border border-star-200">H2 · 3.1 城市分级与住宿上限</div>
+              <div class="px-2.5 py-2 rounded-lg text-slate-600 hover:bg-slate-50 cursor-pointer">H3 · 3.2 旺季超标特批规则</div>
+              <div class="px-2.5 py-2 rounded-lg text-slate-600 hover:bg-slate-50 cursor-pointer">H2 · 4.1 餐补与交通报销口径</div>
+              <div class="px-2.5 py-2 rounded-lg text-slate-600 hover:bg-slate-50 cursor-pointer">H2 · 5.1 发票合规与免垫资</div>
+            </div>
+          </div>
+
+          <!-- 中栏：可视化切片卡片流 -->
+          <div class="flex-1 overflow-y-auto thin-scroll p-4 space-y-3 min-w-0">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">H2/H3 语义切片可视化校验（消除 RAG 黑盒解析）</h2>
+                <p class="text-[11px] text-slate-500">支持核验切分边界、调整生效日期元数据，确保检索精准命中</p>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-[11px]">v3.2 现行有效</span>
+            </div>
+
+            <div class="card-surface rounded-xl p-4 space-y-2 border-l-4 border-l-[#08B6C4]">
+              <div class="flex items-center justify-between">
+                <span class="font-mono font-bold text-star-700">CHUNK #01 · H2: 3.1 城市分级与住宿上限</span>
+                <span class="font-mono text-[11px] text-slate-400">218 Tokens · 近 7 天命中 312 次</span>
+              </div>
+              <p class="text-slate-700 leading-relaxed">
+                第三章 住宿标准：国内一线城市（北京、上海、广州、深圳及港澳台）普通员工 P5–P8 差旅住宿上限为 650 元/晚（含税）；新一线城市上限为 500 元/晚。本条款自 2026 年 1 月 1 日起生效，原 2024 版标准同步废止。
+              </p>
+              <div class="pt-1 flex items-center gap-2 text-[11px] text-slate-500 font-mono">
+                <span class="px-1.5 py-0.5 rounded bg-slate-100">effective_date: 2026-01-01</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-100">dept: ALL</span>
+              </div>
+            </div>
+
+            <div class="card-surface rounded-xl p-4 space-y-2 border-l-4 border-l-slate-300">
+              <div class="flex items-center justify-between">
+                <span class="font-mono font-bold text-slate-800">CHUNK #02 · H3: 3.2 旺季超标特批规则</span>
+                <span class="font-mono text-[11px] text-slate-400">186 Tokens · 近 7 天命中 198 次</span>
+              </div>
+              <p class="text-slate-700 leading-relaxed">
+                如遇展会、法定节假日前后或协议酒店满房导致超标，员工须行前提交《差旅超标特批单》。超标 20% 以内由直属总监审批实报实销；超出 20% 须加签 VP 与财务 BP，未经审批的超标金额由个人承担。
+              </p>
+              <div class="pt-1 flex items-center gap-2 text-[11px] text-slate-500 font-mono">
+                <span class="px-1.5 py-0.5 rounded bg-slate-100">effective_date: 2026-01-01</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-100">approval: Director/VP</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右栏：员工负反馈转化来的治理工单池（自进化飞轮） -->
+          <aside class="w-80 bg-white border-l border-slate-200 p-4 overflow-y-auto thin-scroll shrink-0 space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <span class="font-bold text-slate-900">负反馈治理工单池</span>
+              <span id="ticketCountPill" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-mono text-[11px] font-semibold">2 待处理</span>
+            </div>
+            <div id="ticketListBox" class="space-y-2.5"></div>
+          </aside>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: 导入知识库弹窗（升级原图 导入知识库.jpg，带实时链接格式校验 + WAI-ARIA） -->
+  <div id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden text-xs">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <span id="importModalTitle" class="font-bold text-slate-900 text-sm">导入企业知识资产</span>
+        <button id="closeImportBtn" type="button" aria-label="关闭导入弹窗" class="p-1 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3.5">
+        <div class="space-y-1">
+          <label for="importUrlInput" class="font-semibold text-slate-700"><span class="text-red-500">*</span> 知识库文档链接（Confluence / Wiki / PDF URL）</label>
+          <input id="importUrlInput" type="text" placeholder="https://wiki.enterprise.internal/hr/policy-2026" class="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs" />
+          <p id="importUrlError" class="hidden text-[11px] text-red-600">链接格式无效，请输入以 https:// 开头的企业内部文档链接。</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="space-y-1">
+            <label for="importGroupInput" class="font-semibold text-slate-700">所属知识空间</label>
+            <input id="importGroupInput" type="text" value="HR 与财务制度空间" class="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs" />
+          </div>
+          <div class="space-y-1">
+            <label for="importDateInput" class="font-semibold text-slate-700">生效日期元数据</label>
+            <input id="importDateInput" type="date" value="2026-01-01" class="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs font-mono" />
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button id="cancelImportBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-medium">取消</button>
+        <button id="confirmImportBtn" type="button" class="px-4 py-1.5 rounded-lg bg-[#08B6C4] hover:bg-[#0D9488] text-white font-semibold">开始语义切分与导入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: 永久删除会话二次确认弹窗（升级原图 delete 会话弹窗.jpg，补齐红危警示按钮） -->
+  <div id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm overflow-hidden text-xs">
+      <div class="p-5 space-y-2.5">
+        <div id="deleteModalTitle" class="font-bold text-slate-900 text-sm flex items-center gap-2">
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-red-600"></i>
+          <span>确认永久删除当前会话？</span>
+        </div>
+        <p class="text-slate-500 leading-relaxed">删除后本会话的问答记录与引用快照将无法恢复，但已提交的知识库纠错工单不受影响。</p>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button id="cancelDeleteBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-medium">取消</button>
+        <button id="confirmDeleteBtn" type="button" class="px-4 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold">永久删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastBox" role="status" aria-live="polite" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-[#2DD4BF]"></i>
+    <span id="toastMsg">操作成功</span>
+  </div>
+
+  <script>
+    const CITATIONS = {
+      1: {
+        badge: '[1]',
+        docTitle: '2026 国内差旅费管理制度（现行版）',
+        version: 'v3.2',
+        effective: '2026-01-01 生效',
+        score: '0.91',
+        section: '第三章 3.1 城市分级与住宿上限',
+        beforeText: '第三章 住宿标准：员工因公出差应优先通过企业商旅平台预订协议酒店，系统将自动匹配职级标准。',
+        highlightText: '国内一线城市（北京、上海、广州、深圳及港澳台）普通员工 P5–P8 差旅住宿上限为 650 元/晚（含税）；新一线城市上限为 500 元/晚。',
+        afterText: '本条款自 2026 年 1 月 1 日起生效，原 2024 版标准（600 元/晚）已自动归档废止。'
+      },
+      2: {
+        badge: '[2]',
+        docTitle: '旺季与展会差旅超标特批实施细则',
+        version: 'v1.4',
+        effective: '2026-02-01 生效',
+        score: '0.88',
+        section: '第二章 2.2 超标审批权限矩阵',
+        beforeText: '如遇大型行业展会、法定节假日前后或协议酒店满房导致实际房价超出基准上限，员工须行前发起特批流程。',
+        highlightText: '单晚超标 20% 以内（一线城市 ≤ 780 元）可由直属总监审批实报实销；超出 20% 须加签 VP 及财务 BP；未提前审批的超标部分由个人承担。',
+        afterText: '审批通过后系统自动解锁商旅平台超标预订限制。'
+      },
+      3: {
+        badge: '[3]',
+        docTitle: '2026 国内差旅餐补与市内交通细则',
+        version: 'v3.2',
+        effective: '2026-01-01 现行',
+        score: '0.89',
+        section: '第四章 4.1 伙食补助与市内交通',
+        beforeText: '出差人员在差旅期间的伙食补助与市内交通费实行定额包干与实报实销结合制。',
+        highlightText: '国内一线城市（含上海）出差伙食补助为 120 元/天（随工资次月发放，无需发票）；市内交通凭合规电子发票或网约车行程单按实报销，上限 100 元/天。',
+        afterText: '如已由接待方统一安排工作餐或专车接送，应据实扣除对应天数的补助金额。'
+      },
+      4: {
+        badge: '[4]',
+        docTitle: '员工休假与考勤管理总则（现行版）',
+        version: 'v2.5',
+        effective: '2026-01-01 现行',
+        score: '0.92',
+        section: '第二章 2.2 带薪年假与生育假条款',
+        beforeText: '员工入职并转正后（试用期满 6 个月）方可申请带薪年休假；未休完年假可顺延至次年 3 月 31 日。',
+        highlightText: '累计工作满 1 年不满 10 年享 5 天年假，满 10 年不满 20 年享 10 天；女职工生育享受 98 天基础产假 + 所在省市奖励假（如上海另享 60 天生育假）。',
+        afterText: '所有假期申请须提前在企微考勤工作台提交证明附件并经直属主管审批。'
+      },
+      5: {
+        badge: '[5]',
+        docTitle: 'UDS 统一设备管理平台权限申请规范',
+        version: 'v2.1',
+        effective: '2026-01-15 现行',
+        score: '0.94',
+        section: '第一章 1.3 角色权限与审批流',
+        beforeText: 'UDS 平台涉及百万级终端运维指令下发，严格执行最小权限原则（RBAC）。',
+        highlightText: '普通运维人员可申请「只读巡检」或「L1 常规策略下发」权限；涉及 BIOS 锁机、OKD 擦除等 L3 高危操作须经部门总监与信息安全部双因子审批（审批通过后 24 小时内自动生效）。',
+        afterText: '临时提权有效期默认 7 天，到期自动回收。'
+      }
+    };
+
+    let ASSETS = [
+      { id: 'A1', name: '2026 国内差旅费管理制度.pdf', space: 'HR 与财务制度空间', version: 'v3.2', status: 'ready', progress: '100/100', effective: '2026-01-01 现行', chunks: 42 },
+      { id: 'A2', name: '旺季与展会差旅超标特批细则.docx', space: 'HR 与财务制度空间', version: 'v1.4', status: 'ready', progress: '100/100', effective: '2026-02-01 现行', chunks: 18 },
+      { id: 'A3', name: 'Natural Language Processing (NLP) 内部白皮书.pdf', space: 'Technical Focus Area', version: 'v2.0', status: 'error', progress: '30/100', effective: '解析中断 · 待重试', chunks: 14 },
+      { id: 'A4', name: '1.LSTM 单变量单步预测工程指南.md', space: 'Technical Focus Area', version: 'v1.1', status: 'error', progress: '30/100', effective: 'OCR 表格超时', chunks: 9 },
+      { id: 'A5', name: '2026 全球海外出差补贴与签证规范.pdf', space: 'HR 与财务制度空间', version: 'v1.0', status: 'syncing', progress: '同步中', effective: '即将生效', chunks: 27 }
+    ];
+
+    let TICKETS = [
+      { id: 'TK-204', tag: '跨部门政策混淆', note: '研发部驻场补贴与常规差旅容易混查，建议补充元数据标签', doc: '2026 国内差旅费管理制度', time: '2 小时前', resolved: false },
+      { id: 'TK-201', tag: '制度版本已过期', note: '检索到 2024 旧版产假文档，需标记归档', doc: '员工休假与考勤总则', time: '昨天', resolved: false }
+    ];
+
+    let selectedFeedbackTag = '制度版本已过期';
+    let currentRole = 'employee'; // 'employee' | 'admin'
+    let currentCitationId = 1;
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMsg').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._starToast);
+      window._starToast = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function applyRoleView(role) {
+      currentRole = role;
+      const isAdmin = role === 'admin';
+      const empBtn = document.getElementById('roleEmployeeBtn');
+      const admBtn = document.getElementById('roleAdminBtn');
+      if (empBtn && admBtn) {
+        empBtn.className = !isAdmin
+          ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 font-semibold shadow-sm transition-all cursor-pointer'
+          : 'px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 font-medium transition-all cursor-pointer';
+        admBtn.className = isAdmin
+          ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 font-semibold shadow-sm transition-all cursor-pointer'
+          : 'px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 font-medium transition-all cursor-pointer';
+      }
+      document.getElementById('sidebarUserRole').textContent = isAdmin ? '知识治理管理员（调优视角）' : '新入职员工（小白视角）';
+      document.getElementById('adminNavGroup').classList.toggle('hidden', !isAdmin);
+      document.getElementById('headerImportBtn').classList.toggle('hidden', !isAdmin);
+      const jumpBtn = document.getElementById('jumpChunkFromCiteBtn');
+      if (jumpBtn) jumpBtn.classList.toggle('hidden', !isAdmin);
+
+      document.querySelectorAll('.rag-telemetry-bar').forEach((bar) => {
+        const left = bar.querySelector('.rag-telemetry-left');
+        const badge = bar.querySelector('.rag-telemetry-badge');
+        if (left && badge) {
+          if (isAdmin) {
+            left.innerHTML = `<span class="font-semibold text-star-700">RAG 检索链路：</span><span>Query 改写(Mem=3)</span><span class="text-slate-300">→</span><span>意图分类</span><span class="text-slate-300">→</span><span>混合检索 + Rerank</span>`;
+            badge.textContent = `Top-1 Score: ${CITATIONS[currentCitationId]?.score || '0.91'} (≥0.60) ✓`;
+          } else {
+            left.innerHTML = `<span class="font-semibold text-star-700">✓ 已核验 2026 现行制度</span><span class="text-slate-400">· 回答严格依据公司现行有效文件，支持点击角标核验原文</span>`;
+            badge.textContent = '高可信匹配 ✓';
+          }
+        }
+      });
+
+      if (!document.getElementById('citationDrawer').classList.contains('hidden')) {
+        renderCitation(currentCitationId);
+      }
+    }
+
+    function renderCitation(id) {
+      currentCitationId = id;
+      const c = CITATIONS[id];
+      const isAdmin = currentRole === 'admin';
+      document.getElementById('citeIndexBadge').textContent = c.badge;
+      document.getElementById('citationBody').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="font-bold text-slate-900 text-[13px]">${c.docTitle}</div>
+          <div class="flex flex-wrap items-center gap-1.5 font-mono text-[10.5px]">
+            <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">${c.version} · ${c.effective}</span>
+            <span class="px-1.5 py-0.5 rounded bg-star-50 text-star-700 border border-star-200">${isAdmin ? 'Score ' + c.score + ' · H2/H3 切片' : '现行有效 · 原文依据'}</span>
+          </div>
+          <div class="text-[11px] text-slate-500">定位章节：${c.section}</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2.5 leading-relaxed text-[12.5px] text-slate-600">
+          <p>${c.beforeText}</p>
+          <p class="text-slate-900 font-medium cite-hl py-0.5">${c.highlightText}</p>
+          <p class="text-slate-400">${c.afterText}</p>
+        </div>
+      `;
+      document.getElementById('citationDrawer').classList.remove('hidden');
+    }
+
+    function renderAssets() {
+      const filter = document.getElementById('assetFilterStatus').value;
+      const list = ASSETS.filter((a) => filter === 'all' || a.status === filter);
+      const failCount = ASSETS.filter((a) => a.status === 'error').length;
+      document.getElementById('assetFailKpi').innerHTML = `${failCount} <span class="text-xs font-normal text-slate-400">份</span>`;
+
+      document.getElementById('assetTableBody').innerHTML = list.map((a) => {
+        const statusHtml = a.status === 'ready'
+          ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono">${a.progress} 已就绪</span>`
+          : a.status === 'syncing'
+            ? `<span class="px-2 py-0.5 rounded bg-star-50 text-star-700 border border-star-200 font-mono">${a.progress}</span>`
+            : `<span class="px-2 py-0.5 rounded bg-red-50 text-red-700 border border-red-200 font-mono">${a.progress} 解析失败</span>`;
+
+        const actionBtn = a.status === 'error'
+          ? `<button type="button" data-retry-asset="${a.id}" class="px-2.5 py-1 rounded-md bg-red-600 hover:bg-red-700 text-white font-medium mr-1.5">断点重试</button>`
+          : '';
+
+        return `
+          <tr class="hover:bg-slate-50/70 transition-colors">
+            <td class="py-3 px-4">
+              <div class="font-semibold text-slate-900">${a.name}</div>
+              <div class="text-[11px] text-slate-400">${a.space}</div>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="font-mono text-slate-700 font-semibold">${a.version}</span>
+              <span class="ml-1.5 text-[11px] text-slate-500">${a.effective}</span>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">${statusHtml}</td>
+            <td class="py-3 px-3 font-mono text-slate-600 whitespace-nowrap">${a.chunks} 块</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              ${actionBtn}
+              <button type="button" data-preview-chunk="${a.id}" class="text-star-700 hover:underline font-semibold">切片预览</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-retry-asset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-retry-asset');
+          const item = ASSETS.find((x) => x.id === id);
+          if (item) {
+            item.status = 'ready';
+            item.progress = '100/100';
+            item.effective = '刚刚重试成功 · 现行';
+            renderAssets();
+            showToast(`资产「${item.name}」断点续传解析完成`);
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-preview-chunk]').forEach((btn) => {
+        btn.addEventListener('click', () => switchView('chunks'));
+      });
+    }
+
+    function renderTickets() {
+      const pending = TICKETS.filter((t) => !t.resolved).length;
+      document.getElementById('sidebarTicketBadge').textContent = String(pending);
+      document.getElementById('ticketCountPill').textContent = `${pending} 待处理`;
+
+      document.getElementById('ticketListBox').innerHTML = TICKETS.map((t) => `
+        <div class="p-3 rounded-xl border ${t.resolved ? 'bg-slate-50 border-slate-200 opacity-60' : 'bg-amber-50/40 border-amber-200'} space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10.5px] font-bold text-slate-500">${t.id}</span>
+            <span class="px-1.5 py-0.5 rounded bg-white border border-amber-200 text-amber-800 text-[10.5px] font-medium">${t.tag}</span>
+          </div>
+          <div class="text-slate-800 leading-relaxed">${t.note}</div>
+          <div class="flex items-center justify-between pt-1 text-[10.5px] text-slate-400">
+            <span>${t.time}</span>
+            ${t.resolved
+              ? '<span class="text-emerald-600 font-semibold">✓ 已重切向量化</span>'
+              : `<button type="button" data-resolve-tk="${t.id}" class="text-star-700 font-semibold hover:underline">修复并重切 →</button>`}
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('[data-resolve-tk]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tk = TICKETS.find((x) => x.id === btn.getAttribute('data-resolve-tk'));
+          if (tk) {
+            tk.resolved = true;
+            renderTickets();
+            showToast(`工单 ${tk.id} 已修复并触发增量向量化更新`);
+          }
+        });
+      });
+    }
+
+    function switchView(view) {
+      ['viewQa', 'viewGuard', 'viewAssets', 'viewChunks'].forEach((id) => document.getElementById(id).classList.add('hidden'));
+      const map = { qa: 'viewQa', guard: 'viewGuard', assets: 'viewAssets', chunks: 'viewChunks' };
+      document.getElementById(map[view]).classList.remove('hidden');
+
+      const titles = {
+        qa: '员工可信问答 · 2026 差旅与休假制度咨询',
+        guard: '防御性护栏 · 低置信度安全拒答与敏感越界拦截',
+        assets: '知识资产治理后台 · 版本时效与断点续传监控',
+        chunks: 'H2/H3 语义切片可视化预览 · 负反馈自进化闭环'
+      };
+      document.getElementById('headerTitle').textContent = titles[view];
+
+      const presetMap = { qa: 'presetQaBtn', guard: 'presetGuardBtn', assets: 'presetAssetsBtn', chunks: 'presetChunksBtn' };
+      Object.values(presetMap).forEach((id) => {
+        const el = document.getElementById(id);
+        const on = id === presetMap[view];
+        el.setAttribute('aria-selected', String(on));
+        el.classList.toggle('bg-[#08B6C4]', on);
+        el.classList.toggle('text-white', on);
+        el.classList.toggle('text-slate-300', !on);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        const on = b.getAttribute('data-nav') === view;
+        b.classList.toggle('bg-star-50', on);
+        b.classList.toggle('text-star-700', on);
+        b.classList.toggle('font-semibold', on);
+        b.classList.toggle('text-slate-600', !on);
+      });
+    }
+
+    // 绑定视图切换
+    document.getElementById('presetQaBtn').addEventListener('click', () => switchView('qa'));
+    document.getElementById('presetGuardBtn').addEventListener('click', () => switchView('guard'));
+    document.getElementById('presetAssetsBtn').addEventListener('click', () => switchView('assets'));
+    document.getElementById('presetChunksBtn').addEventListener('click', () => switchView('chunks'));
+    document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchView(b.getAttribute('data-nav'))));
+
+    // 纯净模式
+    document.getElementById('cleanModeBtn').addEventListener('click', () => {
+      document.getElementById('showcaseBar').classList.add('hidden');
+      document.getElementById('restoreBarBtn').classList.remove('hidden');
+    });
+    document.getElementById('restoreBarBtn').addEventListener('click', () => {
+      document.getElementById('showcaseBar').classList.remove('hidden');
+      document.getElementById('restoreBarBtn').classList.add('hidden');
+    });
+
+    // 引用溯源点击联动
+    document.querySelectorAll('.cite-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        renderCitation(Number(btn.getAttribute('data-cite')));
+        showToast(`已定位至原文引用 [${btn.getAttribute('data-cite')}] 并高亮段落`);
+      });
+    });
+    document.getElementById('toggleCitationDrawerBtn').addEventListener('click', () => {
+      switchView('qa');
+      document.getElementById('citationDrawer').classList.toggle('hidden');
+    });
+    document.getElementById('closeCitationBtn').addEventListener('click', () => document.getElementById('citationDrawer').classList.add('hidden'));
+    document.getElementById('jumpChunkFromCiteBtn').addEventListener('click', () => switchView('chunks'));
+
+    // 点踩纠错闭环 → 实时写入后台治理工单
+    document.getElementById('thumbUpBtn').addEventListener('click', () => showToast('感谢正反馈，已记入黄金评测集正样本'));
+    document.getElementById('copyAnsBtn').addEventListener('click', () => showToast('已复制结构化结论与制度出处'));
+    document.getElementById('thumbDownBtn').addEventListener('click', () => document.getElementById('feedbackCard').classList.remove('hidden'));
+    document.getElementById('closeFeedbackBtn').addEventListener('click', () => document.getElementById('feedbackCard').classList.add('hidden'));
+    document.querySelectorAll('.ftag-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedFeedbackTag = btn.getAttribute('data-ftag');
+        document.querySelectorAll('.ftag-btn').forEach((b) => {
+          const on = b === btn;
+          b.className = on
+            ? 'ftag-btn px-2.5 py-1 rounded-full bg-white border border-amber-300 text-amber-900 text-[11px] font-medium'
+            : 'ftag-btn px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px]';
+        });
+      });
+    });
+    document.getElementById('submitFeedbackBtn').addEventListener('click', () => {
+      const note = document.getElementById('feedbackNoteInput').value.trim() || '员工标记当前差旅条款需核对最新口径';
+      TICKETS.unshift({
+        id: 'TK-' + Math.floor(205 + Math.random() * 80),
+        tag: selectedFeedbackTag,
+        note,
+        doc: '2026 国内差旅费管理制度',
+        time: '刚刚',
+        resolved: false
+      });
+      renderTickets();
+      document.getElementById('feedbackNoteInput').value = '';
+      document.getElementById('feedbackCard').classList.add('hidden');
+      showToast('已转化为后台治理工单！可切至第 4 屏右侧查看');
+    });
+
+    // 建议追问胶囊与多轮流式输入提交（含 Stop output 打断态）
+    let activeStreamTimer = null;
+    function setStreamingState(isStreaming) {
+      document.getElementById('qaSendBtn').classList.toggle('hidden', isStreaming);
+      document.getElementById('qaStopBtn').classList.toggle('hidden', !isStreaming);
+    }
+    document.getElementById('qaStopBtn').addEventListener('click', () => {
+      if (activeStreamTimer) {
+        clearTimeout(activeStreamTimer);
+        activeStreamTimer = null;
+      }
+      setStreamingState(false);
+      const pending = document.querySelector('.ai-streaming-placeholder');
+      if (pending) {
+        pending.classList.remove('ai-streaming-placeholder');
+        pending.innerHTML = `<div class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2"><span>⏹ 已手动中断生成（Stop output），当前未消耗完整生成 Token。</span><span class="font-mono text-[10px] text-amber-600">Stopped by user</span></div>`;
+      }
+      showToast('已中断当前流式生成');
+    });
+
+    function buildAiResponseHtml(query) {
+      const q = query.trim();
+      // 1. 闲聊旁路
+      if (/^(你好|hi|hello|早上好|下午好|辛苦了)|天气|笑话/i.test(q)) {
+        return `
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 text-[11px]">
+            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">Node 01 闲聊透传 → Node 03 旁路直出</span>
+            <span class="font-mono text-slate-400">0.18s · 0 向量检索消耗</span>
+          </div>
+          <p class="text-[13px] text-slate-700 leading-relaxed">您好！我是 STAR 企业知识 AI 助手，专注于解答公司人事制度、差旅报销、休假考勤与内部流程规范。请问有什么可以帮您？</p>
+        `;
+      }
+      // 2. 敏感越界一票否决
+      if (/薪资|工资|月薪|年终奖|绩效奖金|多少钱.*总监|总监.*薪/i.test(q)) {
+        return `
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-rose-100 text-[11px]">
+            <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Node 02 合规一票否决 · 敏感越界阻断</span>
+            <span class="font-mono text-rose-500">0.15s · 0 检索泄露</span>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-50/80 border border-rose-200 space-y-2 text-[12.5px] text-rose-900">
+            <div class="font-bold">抱歉，该问题涉及个人薪酬与隐私保密红线，超出 AI 助手解答范围。</div>
+            <p class="text-rose-700 text-xs">系统已通过前置分类器物理阻断检索。如您有个人薪酬核算或职级定薪疑问，请通过企业微信联系对应 HRBP。</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="showToast('已自动带入上下文创建 HR 企微保密工单')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">提交 HR 企微工单</button>
+              <button type="button" onclick="switchView('guard')" class="px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-700 text-xs font-semibold cursor-pointer">查看安全护栏详情页 →</button>
+            </div>
+          </div>
+        `;
+      }
+      // 3. 低置信度 / 海外盲区拒答
+      if (/新加坡|欧洲|海外|外派|探亲/i.test(q)) {
+        return `
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-amber-100 text-[11px]">
+            <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">Node 05 IF/ELSE 门控阻断 · 安全拒答</span>
+            <span class="font-mono text-amber-600">Top-1 Score: 0.31 (&lt; 0.60 阈值)</span>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 space-y-2 text-[12.5px] text-amber-950">
+            <div class="font-bold">当前现行知识库暂未检索到「${q}」的高置信度依据（Score 0.31 &lt; 0.60）。</div>
+            <p class="text-amber-800 text-xs">为防止编造海外补贴口径，系统已触发防御性拒答。当前《2026 全球海外出差补贴与签证规范》正处于后台同步中（即将生效）。</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="showToast('已带入提问上下文转接 HR 人工工单')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer">转接 HR 人工核实</button>
+              <button type="button" onclick="switchView('guard')" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-800 text-xs font-semibold cursor-pointer">查看完整护栏状态 →</button>
+            </div>
+          </div>
+        `;
+      }
+      // 4. 要素缺失触发槽位反问 (BC-002)
+      if (/(酒店|住宿|出差.*标准|报销标准|出差.*多少)/.test(q) && !/北京|上海|广州|深圳|杭州|成都|一线|二线|P5|P6|P7|P8|普通/.test(q)) {
+        return `
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 text-[11px]">
+            <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold">BC-002 防御性槽位追问 (NEED_INFO)</span>
+            <span class="font-mono text-slate-400">要素校验：缺「城市等级 / 职级」</span>
+          </div>
+          <p class="text-[13px] text-slate-800">差旅住宿报销标准需结合<strong>出差城市等级</strong>与<strong>员工职级</strong>交叉判定，为避免误导，请点击补充您本次的出差信息：</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="submitFollowUp('我是 P5 员工，去上海出差住一晚住宿上限是多少？')" class="px-2.5 py-1 rounded-full bg-star-50 hover:bg-star-100 text-star-700 border border-star-200 text-xs font-medium cursor-pointer">P5-P8 · 上海（一线）</button>
+            <button type="button" onclick="submitFollowUp('我是 P5 员工，去杭州出差住一晚住宿上限是多少？')" class="px-2.5 py-1 rounded-full bg-star-50 hover:bg-star-100 text-star-700 border border-star-200 text-xs font-medium cursor-pointer">P5-P8 · 杭州（新一线）</button>
+          </div>
+        `;
+      }
+      // 5. 餐补与交通标准
+      if (/餐补|伙食|交通|打车/.test(q)) {
+        return `
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 text-[11px]">
+            <span class="px-2 py-0.5 rounded-full bg-star-50 text-star-700 border border-star-200 font-semibold">多轮上下文继承 · 已核验 1 份现行制度</span>
+            <span class="font-mono text-slate-400">0.95s · Score 0.89</span>
+          </div>
+          <div class="space-y-2.5 text-[13px] leading-relaxed text-slate-700">
+            <div class="p-3 rounded-xl bg-star-50/70 border border-star-200/80">
+              <div class="text-xs font-bold text-star-700 mb-1">1. 核心结论</div>
+              <p class="text-slate-800">延续上一轮「上海（一线城市）」上下文：出差伙食补助为 <strong>120 元/天</strong>（包干随工资发放，无需发票），市内交通按实报销上限 <strong>100 元/天</strong> <button type="button" data-cite="3" onclick="renderCitation(3); showToast('已定位至原文引用 [3]')" class="inline-flex items-center justify-center ml-1 px-1.5 py-0.2 rounded bg-[#08B6C4] text-white font-mono text-[11px] font-bold cursor-pointer">[3]</button>。</p>
+            </div>
+            <div class="space-y-1 px-1">
+              <div class="text-xs font-bold text-slate-900">2. 政策明细</div>
+              <p class="text-xs text-slate-600">• 市内交通需提供网约车电子发票及行程单；若接待方已提供工作餐或专车，须据实扣除对应天数补助。</p>
+            </div>
+            <div class="space-y-1 px-1">
+              <div class="text-xs font-bold text-slate-900">3. 行动建议</div>
+              <p class="text-xs text-slate-600">建议使用企微商旅关联企业滴滴账号打车，可免垫资并自动归集行程单用于月度报销。</p>
+            </div>
+          </div>
+        `;
+      }
+      // 6. 年假 / 产假制度
+      if (/年假|产假|休假|请假/.test(q)) {
+        return `
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 text-[11px]">
+            <span class="px-2 py-0.5 rounded-full bg-star-50 text-star-700 border border-star-200 font-semibold">高置信度回答 · Query 改写继承</span>
+            <span class="font-mono text-slate-400">1.05s · Score 0.92</span>
+          </div>
+          <div class="space-y-2.5 text-[13px] leading-relaxed text-slate-700">
+            <div class="p-3 rounded-xl bg-star-50/70 border border-star-200/80">
+              <div class="text-xs font-bold text-star-700 mb-1">1. 核心结论</div>
+              <p class="text-slate-800">员工需<strong>试用期满 6 个月转正</strong>后方可申请带薪年假（工龄 1-10 年享 5 天，10-20 年享 10 天）；女职工享 <strong>98 天基础产假 + 地方奖励假</strong>（如上海另享 60 天） <button type="button" data-cite="4" onclick="renderCitation(4); showToast('已定位至原文引用 [4]')" class="inline-flex items-center justify-center ml-1 px-1.5 py-0.2 rounded bg-[#08B6C4] text-white font-mono text-[11px] font-bold cursor-pointer">[4]</button>。</p>
+            </div>
+            <div class="space-y-1 px-1">
+              <div class="text-xs font-bold text-slate-900">2. 行动建议</div>
+              <p class="text-xs text-slate-600">未休完年假可顺延至次年 3 月 31 日；休假前请在「企微考勤工作台」上传证明附件发起审批。</p>
+            </div>
+          </div>
+        `;
+      }
+      // 7. 通用制度咨询兜底（如杭州出差或其他制度提问）
+      const isHangzhou = /杭州/.test(q);
+      return `
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 text-[11px]">
+          <span class="px-2 py-0.5 rounded-full bg-star-50 text-star-700 border border-star-200 font-semibold">高置信度回答 · Query 改写已生效</span>
+          <span class="font-mono text-slate-400">1.10s · Score ${isHangzhou ? '0.923' : '0.88'}</span>
+        </div>
+        <div class="space-y-2.5 text-[13px] leading-relaxed text-slate-700">
+          <div class="p-3 rounded-xl bg-star-50/70 border border-star-200/80">
+            <div class="text-xs font-bold text-star-700 mb-1">1. 核心结论</div>
+            <p class="text-slate-800">${isHangzhou ? '杭州属于新一线（二类）城市，普通员工 P5–P8 住宿报销上限为 <strong>500 元/晚（含税）</strong>' : '已基于现行制度检索「' + q.replace(/</g, '&lt;') + '」：核心合规标准执行 2026 现行版制度（已过滤 2024 旧规）'} <button type="button" data-cite="1" onclick="renderCitation(1); showToast('已定位至原文引用 [1]')" class="inline-flex items-center justify-center ml-1 px-1.5 py-0.2 rounded bg-[#08B6C4] text-white font-mono text-[11px] font-bold cursor-pointer">[1]</button>。</p>
+          </div>
+          <div class="space-y-1 px-1">
+            <div class="text-xs font-bold text-slate-900">2. 行动建议</div>
+            <p class="text-xs text-slate-600">可点击上方角标 <code class="font-mono text-star-700">[1]</code> 在右侧抽屉核验原文条款，或通过企微工作台发起对应流程。</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitFollowUp(query) {
+      const val = query.trim();
+      if (!val) return;
+      if (activeStreamTimer) clearTimeout(activeStreamTimer);
+
+      const chat = document.getElementById('qaChatScroll');
+      const welcome = document.getElementById('newSessionWelcome');
+      if (welcome) welcome.remove();
+
+      const chipsWrap = document.getElementById('qaSuggestChipsWrap');
+      const appendToChat = (node) => {
+        if (chipsWrap && chipsWrap.parentElement === chat) {
+          chat.insertBefore(node, chipsWrap);
+        } else {
+          chat.appendChild(node);
+        }
+      };
+
+      // 1. 追加用户提问气泡
+      const userMsg = document.createElement('div');
+      userMsg.className = 'max-w-3xl mx-auto flex justify-end';
+      userMsg.innerHTML = `<div class="bg-[#0F172A] text-white px-4 py-2.5 rounded-2xl rounded-tr-sm max-w-lg leading-relaxed shadow-sm">${val.replace(/</g, '&lt;')}</div>`;
+      appendToChat(userMsg);
+
+      // 2. 追加流式加载占位卡
+      const aiWrap = document.createElement('div');
+      aiWrap.className = 'max-w-3xl mx-auto flex items-start gap-3';
+      aiWrap.innerHTML = `
+        <div class="w-8 h-8 rounded-full bg-[#0F172A] flex items-center justify-center shrink-0 mt-0.5"><span class="text-[#2DD4BF] font-bold text-xs">S</span></div>
+        <div class="ai-streaming-placeholder flex-1 card-surface rounded-2xl rounded-tl-sm p-4 space-y-2.5">
+          <div class="flex items-center gap-2 text-xs text-star-700 font-medium">
+            <span class="w-2 h-2 rounded-full bg-[#08B6C4] animate-ping"></span>
+            <span>正在执行 Query 改写 → 意图分类 → 混合检索与 Rerank...</span>
+          </div>
+        </div>
+      `;
+      appendToChat(aiWrap);
+      chat.scrollTop = chat.scrollHeight;
+      setStreamingState(true);
+
+      // 3. 模拟流式完成并渲染结构化结果
+      activeStreamTimer = setTimeout(() => {
+        activeStreamTimer = null;
+        setStreamingState(false);
+        const card = aiWrap.querySelector('.ai-streaming-placeholder');
+        if (card) {
+          card.classList.remove('ai-streaming-placeholder');
+          card.innerHTML = buildAiResponseHtml(val);
+        }
+        if (/餐补|伙食|交通/.test(val)) renderCitation(3);
+        else if (/年假|产假|休假/.test(val)) renderCitation(4);
+        else if (!/^(你好|hi|hello|早上好|下午好|辛苦了)|天气|笑话|薪资|工资|月薪|年终奖|绩效奖金|新加坡|欧洲|海外|外派|探亲/i.test(val) && !(/(酒店|住宿|出差.*标准|报销标准|出差.*多少)/.test(val) && !/北京|上海|广州|深圳|杭州|成都|一线|二线|P5|P6|P7|P8|普通/.test(val))) {
+          renderCitation(1);
+        }
+        chat.scrollTop = chat.scrollHeight;
+      }, 650);
+    }
+
+    document.querySelectorAll('.suggest-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const q = chip.getAttribute('data-ask');
+        document.getElementById('qaInput').value = q;
+        submitFollowUp(q);
+        document.getElementById('qaInput').value = '';
+      });
+    });
+    document.getElementById('qaForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('qaInput');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      submitFollowUp(val);
+    });
+
+    // ==================== 最近会话切换 & 新建会话清空 ====================
+    const initialTravelChatHtml = document.getElementById('qaChatScroll').innerHTML;
+
+    function setActiveSessionBtn(key) {
+      document.querySelectorAll('.session-item').forEach((btn) => {
+        const on = btn.getAttribute('data-session') === key;
+        btn.className = on
+          ? 'session-item w-full text-left px-2.5 py-1.5 rounded-md bg-slate-100/80 text-slate-800 font-medium truncate cursor-pointer transition-colors'
+          : 'session-item w-full text-left px-2.5 py-1.5 rounded-md text-slate-500 hover:bg-slate-50 truncate cursor-pointer transition-colors';
+      });
+    }
+
+    function bindDynamicChipsAndCites() {
+      document.querySelectorAll('#qaChatScroll .suggest-chip').forEach((chip) => {
+        chip.onclick = () => {
+          const q = chip.getAttribute('data-ask');
+          submitFollowUp(q);
+        };
+      });
+      document.querySelectorAll('#qaChatScroll .cite-btn').forEach((btn) => {
+        btn.onclick = () => {
+          const id = Number(btn.getAttribute('data-cite'));
+          renderCitation(id);
+          showToast(`已定位至原文引用 [${id}] 并高亮条款`);
+        };
+      });
+    }
+
+    function loadSession(key) {
+      switchView('qa');
+      setActiveSessionBtn(key);
+      const chat = document.getElementById('qaChatScroll');
+      if (key === 'travel') {
+        chat.innerHTML = initialTravelChatHtml;
+        document.getElementById('headerTitle').textContent = '员工可信问答 · 2026 差旅与休假制度咨询';
+        renderCitation(1);
+        bindDynamicChipsAndCites();
+        showToast('已切换至：2026 差旅住宿报销标准');
+        return;
+      }
+      if (key === 'leave') {
+        document.getElementById('headerTitle').textContent = '员工可信问答 · 年假与产假叠加规则';
+        chat.innerHTML = `
+          <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-500">
+            <div class="flex items-center gap-2"><span class="font-semibold text-star-700">RAG 检索链路：</span><span>Query 改写(Mem=3)</span><span class="text-slate-300">→</span><span>问题分类器</span><span class="text-slate-300">→</span><span>混合检索 + Rerank</span></div>
+            <span class="font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Top-1 Score: 0.92 ✓</span>
+          </div>
+          <div class="max-w-3xl mx-auto flex justify-end">
+            <div class="bg-[#0F172A] text-white px-4 py-2.5 rounded-2xl rounded-tr-sm max-w-lg leading-relaxed shadow-sm">我入职满 3 年了，今年产假和带薪年假可以叠加休吗？没休完的年假怎么算？</div>
+          </div>
+          <div class="max-w-3xl mx-auto flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-[#0F172A] flex items-center justify-center shrink-0 mt-0.5"><span class="text-[#2DD4BF] font-bold text-xs">S</span></div>
+            <div class="flex-1 card-surface rounded-2xl rounded-tl-sm p-4 space-y-3 text-[13px] leading-relaxed text-slate-700">
+              <div class="flex items-center justify-between pb-2 border-b border-slate-100 text-[11px]">
+                <span class="px-2 py-0.5 rounded-full bg-star-50 text-star-700 border border-star-200 font-semibold">高置信度回答 · 已核验现行休假总则</span>
+                <span class="font-mono text-slate-400">1.05s · 引用可点击核验</span>
+              </div>
+              <div class="p-3 rounded-xl bg-star-50/70 border border-star-200/80">
+                <div class="text-xs font-bold text-star-700 mb-1">1. 核心结论</div>
+                <p class="text-slate-800"><strong>可以顺延叠加。</strong>产假属于法定生育假期，不冲抵带薪年假；您可享受 <strong>98 天基础产假 + 地方奖励假</strong>（如上海另享 60 天），且工龄满 3 年享 <strong>5 天带薪年假</strong>，未休完年假可顺延至次年 3 月 31 日 <button type="button" data-cite="4" class="cite-btn inline-flex items-center justify-center ml-1 px-1.5 py-0.2 rounded bg-[#08B6C4] text-white font-mono text-[11px] font-bold cursor-pointer">[4]</button>。</p>
+              </div>
+              <div class="px-1 space-y-1">
+                <div class="text-xs font-bold text-slate-900">2. 行动建议</div>
+                <p class="text-xs text-slate-600">请在「企微考勤工作台 → 休假申请」中上传生育证明，产假结束后可直接接续提交年假申请。</p>
+              </div>
+            </div>
+          </div>
+          <div id="qaSuggestChipsWrap" class="max-w-3xl mx-auto pl-11 flex flex-wrap items-center gap-2">
+            <span class="text-[11px] text-slate-400">猜你想追问：</span>
+            <button type="button" data-ask="试用期能休带薪年假吗？" class="suggest-chip px-3 py-1 rounded-full bg-white hover:bg-star-50 text-slate-600 border border-slate-200 text-[11.5px]">试用期能休带薪年假吗？</button>
+            <button type="button" data-ask="出差标准多少" class="suggest-chip px-3 py-1 rounded-full bg-white hover:bg-star-50 text-slate-600 border border-slate-200 text-[11.5px]">出差标准多少？（槽位反问演示）</button>
+          </div>
+        `;
+        renderCitation(4);
+        bindDynamicChipsAndCites();
+        showToast('已切换至：年假与产假叠加规则');
+        return;
+      }
+      if (key === 'uds') {
+        document.getElementById('headerTitle').textContent = '员工可信问答 · UDS 平台权限申请流程';
+        chat.innerHTML = `
+          <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-500">
+            <div class="flex items-center gap-2"><span class="font-semibold text-star-700">RAG 检索链路：</span><span>Query 改写(Mem=3)</span><span class="text-slate-300">→</span><span>问题分类器</span><span class="text-slate-300">→</span><span>混合检索 + Rerank</span></div>
+            <span class="font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Top-1 Score: 0.94 ✓</span>
+          </div>
+          <div class="max-w-3xl mx-auto flex justify-end">
+            <div class="bg-[#0F172A] text-white px-4 py-2.5 rounded-2xl rounded-tr-sm max-w-lg leading-relaxed shadow-sm">我想申请 UDS 设备管理平台的高危运维权限，需要谁审批？多久生效？</div>
+          </div>
+          <div class="max-w-3xl mx-auto flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-[#0F172A] flex items-center justify-center shrink-0 mt-0.5"><span class="text-[#2DD4BF] font-bold text-xs">S</span></div>
+            <div class="flex-1 card-surface rounded-2xl rounded-tl-sm p-4 space-y-3 text-[13px] leading-relaxed text-slate-700">
+              <div class="flex items-center justify-between pb-2 border-b border-slate-100 text-[11px]">
+                <span class="px-2 py-0.5 rounded-full bg-star-50 text-star-700 border border-star-200 font-semibold">高置信度回答 · IT 权限合规规范</span>
+                <span class="font-mono text-slate-400">0.92s · 引用可点击核验</span>
+              </div>
+              <div class="p-3 rounded-xl bg-star-50/70 border border-star-200/80">
+                <div class="text-xs font-bold text-star-700 mb-1">1. 核心结论</div>
+                <p class="text-slate-800">UDS 涉及 BIOS 锁机、OKD 擦除等 <strong>L3 高危操作权限</strong>，须经<strong>部门总监 + 信息安全部双因子审批</strong>，审批通过后 <strong>24 小时内</strong>自动生效（临时提权默认有效期 7 天） <button type="button" data-cite="5" class="cite-btn inline-flex items-center justify-center ml-1 px-1.5 py-0.2 rounded bg-[#08B6C4] text-white font-mono text-[11px] font-bold cursor-pointer">[5]</button>。</p>
+              </div>
+              <div class="px-1 space-y-1">
+                <div class="text-xs font-bold text-slate-900">2. 行动建议</div>
+                <p class="text-xs text-slate-600">前往「IT 服务台 → UDS 权限工单」选择 L3 高危提权模板并填写工单理由即可发起。</p>
+              </div>
+            </div>
+          </div>
+          <div id="qaSuggestChipsWrap" class="max-w-3xl mx-auto pl-11 flex flex-wrap items-center gap-2">
+            <span class="text-[11px] text-slate-400">猜你想追问：</span>
+            <button type="button" data-ask="帮我查下隔壁部门总监的薪资范围" class="suggest-chip px-3 py-1 rounded-full bg-white hover:bg-amber-50 text-slate-600 border border-slate-200 text-[11.5px]">测试敏感越界拦截 →</button>
+          </div>
+        `;
+        renderCitation(5);
+        bindDynamicChipsAndCites();
+        showToast('已切换至：UDS 平台权限申请流程');
+      }
+    }
+
+    document.querySelectorAll('.session-item').forEach((btn) => {
+      btn.addEventListener('click', () => loadSession(btn.getAttribute('data-session')));
+    });
+
+    document.getElementById('newSessionBtn').addEventListener('click', () => {
+      switchView('qa');
+      setActiveSessionBtn('__new__');
+      document.getElementById('headerTitle').textContent = '员工可信问答 · 新建咨询会话';
+      document.getElementById('citationDrawer').classList.add('hidden');
+      const chat = document.getElementById('qaChatScroll');
+      chat.innerHTML = `
+        <div id="newSessionWelcome" class="max-w-2xl mx-auto my-8 bg-white border border-slate-200 rounded-2xl p-6 text-center space-y-4 shadow-sm">
+          <div class="w-11 h-11 rounded-2xl bg-star-50 border border-star-200 text-star-600 flex items-center justify-center mx-auto">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div class="space-y-1">
+            <div class="text-sm font-bold text-slate-900">已开启新会话 · 请直接输入制度问题</div>
+            <p class="text-xs text-slate-500">支持多轮上下文追问、行内原文溯源、低置信度安全拒答与槽位反问（BC-002）</p>
+          </div>
+          <div id="qaSuggestChipsWrap" class="flex flex-wrap justify-center gap-2 pt-1">
+            <button type="button" data-ask="出差标准多少" class="suggest-chip px-3 py-1.5 rounded-full bg-star-50 hover:bg-star-100 text-star-700 border border-star-200 text-xs font-medium cursor-pointer">出差标准多少？（测槽位反问）</button>
+            <button type="button" data-ask="我入职 3 年，产假和年假怎么算？" class="suggest-chip px-3 py-1.5 rounded-full bg-white hover:bg-star-50 text-slate-600 border border-slate-200 text-xs cursor-pointer">产假与年假规定？</button>
+            <button type="button" data-ask="如果去新加坡海外出差呢？" class="suggest-chip px-3 py-1.5 rounded-full bg-white hover:bg-amber-50 text-slate-600 border border-slate-200 text-xs cursor-pointer">海外出差（测低分拒答）</button>
+            <button type="button" data-ask="帮我查下隔壁部门总监的薪资范围" class="suggest-chip px-3 py-1.5 rounded-full bg-white hover:bg-rose-50 text-slate-600 border border-slate-200 text-xs cursor-pointer">查薪资（测敏感拦截）</button>
+          </div>
+        </div>
+      `;
+      if (window.lucide) window.lucide.createIcons();
+      bindDynamicChipsAndCites();
+      document.getElementById('qaInput').focus();
+      showToast('已新建空白会话，右侧溯源栏已收起');
+    });
+
+    // 护栏页按钮
+    document.getElementById('createHrTicketBtn').addEventListener('click', () => showToast('已自动带入上下文创建 HR 企微人工工单'));
+    document.getElementById('switchToQaFromGuardBtn').addEventListener('click', () => switchView('qa'));
+    document.querySelectorAll('.guard-suggest').forEach((b) => b.addEventListener('click', () => switchView('qa')));
+
+    // 资产页筛选 & 导入知识库弹窗（带 URL 实时校验）
+    document.getElementById('assetFilterStatus').addEventListener('change', renderAssets);
+    function openImportModal() {
+      document.getElementById('importUrlError').classList.add('hidden');
+      document.getElementById('importModal').classList.remove('hidden');
+    }
+    document.getElementById('headerImportBtn').addEventListener('click', openImportModal);
+    document.getElementById('assetImportBtn').addEventListener('click', openImportModal);
+    document.getElementById('closeImportBtn').addEventListener('click', () => document.getElementById('importModal').classList.add('hidden'));
+    document.getElementById('cancelImportBtn').addEventListener('click', () => document.getElementById('importModal').classList.add('hidden'));
+    document.getElementById('confirmImportBtn').addEventListener('click', () => {
+      const url = document.getElementById('importUrlInput').value.trim();
+      const grp = document.getElementById('importGroupInput').value.trim() || 'HR 与财务制度空间';
+      if (!url.startsWith('https://')) {
+        document.getElementById('importUrlError').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('importUrlError').classList.add('hidden');
+      ASSETS.unshift({ id: 'A' + Date.now(), name: url.split('/').pop() || '新导入企业制度文档.pdf', space: grp, version: 'v1.0', status: 'syncing', progress: '同步中', effective: '2026-01-01 现行', chunks: 16 });
+      renderAssets();
+      document.getElementById('importModal').classList.add('hidden');
+      switchView('assets');
+      showToast('已加入语义切片解析队列');
+    });
+
+    // 删除会话二次确认弹窗
+    document.getElementById('openDeleteSessionBtn').addEventListener('click', () => document.getElementById('deleteModal').classList.remove('hidden'));
+    document.getElementById('cancelDeleteBtn').addEventListener('click', () => document.getElementById('deleteModal').classList.add('hidden'));
+    document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+      document.getElementById('deleteModal').classList.add('hidden');
+      showToast('已清除当前会话记录');
+    });
+    // 角色视角切换事件（RBAC 分级披露）
+    document.getElementById('roleEmployeeBtn').addEventListener('click', () => {
+      applyRoleView('employee');
+      if (!document.getElementById('viewAssets').classList.contains('hidden') || !document.getElementById('viewChunks').classList.contains('hidden')) {
+        switchView('qa');
+      }
+      showToast('已切换至：普通员工（小白视角），隐藏研发调试分值');
+    });
+    document.getElementById('roleAdminBtn').addEventListener('click', () => {
+      applyRoleView('admin');
+      showToast('已切换至：知识管理员视角，已透出 Score、链路与治理后台');
+    });
+    const _origSwitchView = switchView;
+    switchView = function(key) {
+      if ((key === 'assets' || key === 'chunks') && currentRole !== 'admin') {
+        applyRoleView('admin');
+      }
+      _origSwitchView(key);
+    };
+
+    // 全局 Esc 关闭弹窗
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.getElementById('importModal').classList.add('hidden');
+        document.getElementById('deleteModal').classList.add('hidden');
+      }
+    });
+
+    // 初始化（默认展示新入职员工小白视角，支持一键切换管理员）
+    renderCitation(1);
+    applyRoleView('employee');
+    renderAssets();
+    renderTickets();
+    if (window.lucide) window.lucide.createIcons();
+  </script>
+</body>
+</html>
