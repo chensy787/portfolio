@@ -6,11 +6,8 @@
     <meta name="description" content="STAR 企业智能知识治理与问答平台（LLM + RAG）作品集项目详情｜陈少英 AI 产品经理" />
     <title>STAR｜企业智能知识治理与问答平台 (LLM + RAG) — 陈少英 AI 产品经理作品集</title>
     <link rel="icon" href="assets/brand-logo-transparent-v2.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="vendor/lucide.min.js"></script>
     <style>
       /* Project Detail Specific Styles */
       :root {
@@ -2749,10 +2746,10 @@
             </div>
             <div class="metric-entry">
               <div class="metric-entry-label">
-                <span>Context Recall (召回率)</span>
-                <span class="metric-entry-val">≥ 90%</span>
+                <span>Context Recall@3 (召回率)</span>
+                <span class="metric-entry-val">≥ 90%（门禁 ≥ 85%）</span>
               </div>
-              <div class="metric-entry-desc">标准答案所需信息是否全部检索召回。</div>
+              <div class="metric-entry-desc">标准答案所需信息进入前 3 条召回切片，兼顾召回与 Token 成本。</div>
             </div>
             <div class="metric-entry">
               <div class="metric-entry-label">
@@ -2771,14 +2768,14 @@
             <div class="metric-entry">
               <div class="metric-entry-label">
                 <span>Faithfulness (忠实度 ★ 核心)</span>
-                <span class="metric-entry-val">≥ 95%</span>
+                <span class="metric-entry-val">≥ 92%（门禁 ≥ 85%）</span>
               </div>
-              <div class="metric-entry-desc">回答每句话均有文档证据支持，严禁凭空编造。</div>
+              <div class="metric-entry-desc">回答核心结论均有文档证据支持，减少无据捏造。</div>
             </div>
             <div class="metric-entry">
               <div class="metric-entry-label">
                 <span>Answer Relevance (相关性)</span>
-                <span class="metric-entry-val">≥ 92%</span>
+                <span class="metric-entry-val">≥ 88%（门禁 ≥ 80%）</span>
               </div>
               <div class="metric-entry-desc">答案准确回应员工问题，无答非所问与冗余发散。</div>
             </div>
@@ -2799,9 +2796,9 @@
             <div class="metric-entry">
               <div class="metric-entry-label">
                 <span>无依据诚实拒答率</span>
-                <span class="metric-entry-val redline-val">100% 绝对拒答</span>
+                <span class="metric-entry-val redline-val">≥ 95%（规则兜底）</span>
               </div>
-              <div class="metric-entry-desc">知识库无收录时坚定说明查无政策，引导转人工。</div>
+              <div class="metric-entry-desc">知识库无收录时说明查无政策，高危/越权场景走确定性规则拦截。</div>
             </div>
             <div class="metric-entry">
               <div class="metric-entry-label">
@@ -3034,6 +3031,83 @@
             <div class="rollout-check">✓ 知识资产不随时间腐化</div>
           </div>
         </div>
+
+        <!-- 版本演进路线图：V1.0 → V3.0 AI Native -->
+        <h3 style="font-size: 16px; margin: 32px 0 12px; color: var(--ink);">版本演进路线图（从可信 RAG 问答到 AI Native 办事 Agent）</h3>
+        <div class="tradeoff-table-wrap">
+          <table class="tradeoff-table">
+            <thead>
+              <tr>
+                <th style="width: 11%;">版本</th>
+                <th style="width: 14%;">模拟周期</th>
+                <th style="width: 28%;">核心能力</th>
+                <th style="width: 22%;">权限策略</th>
+                <th style="width: 25%;">写操作与边界</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>V1.0</strong></td>
+                <td>第 12 周上线</td>
+                <td>可信知识问答、原文引用锚定、低置信度追问/拒答、知识发布与版本回滚</td>
+                <td>基础 SSO 认证，仅导入全员公开低风险资料</td>
+                <td>禁止任何写操作，不读个人敏感数据</td>
+              </tr>
+              <tr>
+                <td><strong>V1.5</strong></td>
+                <td>上线后 2 个月</td>
+                <td>多语言支持、多轮指代消解、热门问题推荐、Badcase 治理看板闭环</td>
+                <td>保持公开知识策略，完善审计日志</td>
+                <td>纯只读查询</td>
+              </tr>
+              <tr>
+                <td><strong>V2.0</strong></td>
+                <td>上线后 4–6 个月</td>
+                <td>检索前置 ACL 过滤、意图智能路由、跨文档多跳推理、新旧冲突显式提示</td>
+                <td>部门 / 职级 / 密级三级前置隔离（与原文同权）</td>
+                <td>开放研发/财务等中高敏制度，仍禁写操作</td>
+              </tr>
+              <tr>
+                <td><strong>V3.0</strong></td>
+                <td>上线后 12 个月</td>
+                <td><strong>AI Native 任务型 Agent</strong>：跨部门实时数据查询（年假/工单/审批）+ 受控提工单</td>
+                <td>Dynamic RBAC + 工具级鉴权</td>
+                <td>读写分离 + HITL 二次确认 + 一次性 Approval Token</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 需求评审必问 8 题 & Badcase 复盘卡 -->
+        <div class="dialog-examples-grid" style="margin-top: 24px;">
+          <div class="chat-mock-card">
+            <div class="chat-mock-header">
+              <span class="chat-mock-title">需求评审必问 8 题（工程严谨度清单）</span>
+            </div>
+            <div style="padding: 16px 18px; font-size: 12.5px; color: var(--ink-2); line-height: 1.75;">
+              <div>1. 资料无答案时返回什么？是否显式拒答并引导转人工？</div>
+              <div>2. 两份制度冲突时能否明确展示冲突与生效时间？</div>
+              <div>3. 原文链接失效后，旧引用锚点如何降级处理？</div>
+              <div>4. 知识入库任务重试是否幂等（会否产生重复索引）？</div>
+              <div>5. 文档下线或删除后，多久彻底不可被检索？</div>
+              <div>6. 员工转岗或离职后，ACL 权限同步延迟多久？</div>
+              <div>7. 日志是否含员工隐私？留存与脱敏周期如何界定？</div>
+              <div>8. 更换模型、Embedding 或切分策略后如何自动化回归？</div>
+            </div>
+          </div>
+
+          <div class="chat-mock-card">
+            <div class="chat-mock-header">
+              <span class="chat-mock-title">模拟 Badcase 复盘 · 入职当年年假折算题</span>
+            </div>
+            <div style="padding: 16px 18px; font-size: 12.5px; color: var(--ink-2); line-height: 1.7;">
+              <p style="margin: 0 0 8px;"><strong>现象：</strong>员工问「7 月 15 日入职，今年有几天年假？」，系统返回了全年总额，未按入职日期折算，引用了「年假总则」而非「折算规则」。</p>
+              <p style="margin: 0 0 8px;"><strong>定位：</strong>原文有答案、权限正常；但折算小节标题缺「年假」词且切分丢失父标题，导致排序靠后。<strong>根因是切分与检索，非生成幻觉。</strong></p>
+              <p style="margin: 0 0 8px;"><strong>修复：</strong>子块写入父级标题「年假管理办法」；补充「入职当年、按比例」业务标签；启用混合检索 + Rerank；缺日期/员工类型时先追问。</p>
+              <p style="margin: 0; color: var(--ink-3);"><strong>复测口径：</strong>原题 + 10 条同义问法入回归集，实测前后对比；未运行前不编造提升百分比。</p>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- 07. 真实性与口径声明（保留最强信任信号） -->
@@ -3058,7 +3132,7 @@
             </div>
             <div class="truth-tag-item">
               <h5><span class="tag-target">目标</span> 上线验收线</h5>
-              <p>检索命中率 ≥85%、忠实度 ≥90%、拒答准确率 ≥90% 为我设定的系统验收标准；未留存指标标注待度量，绝不编造。</p>
+              <p>Recall@3 门禁 ≥85%（目标 ≥90%）、Faithfulness 门禁 ≥85%（目标 ≥92%）、Answer Relevance 门禁 ≥80%（目标 ≥88%）、拒答率门禁 ≥95%；未留存指标标注待度量，绝不编造。</p>
             </div>
           </div>
 
@@ -3205,6 +3279,6 @@
         });
       })();
     </script>
-    <script src="visual-editor.js"></script>
+    <script>if (new URLSearchParams(location.search).has('edit')) { const s = document.createElement('script'); s.src = 'visual-editor.js'; document.body.appendChild(s); }</script>
   </body>
 </html>

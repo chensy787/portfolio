@@ -1,317 +1,680 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="陈少英 AI 产品经理个人作品集：企业终端运维 Agent、企业知识库 RAG、AI 投资研究助手。" />
+    <meta name="description" content="陈少英 AI 产品经理个人作品集：企业终端运维 Agent、企业知识库 RAG、KOP Global D2C 支付中台与低代码建站器。" />
     <title>陈少英｜AI 产品经理作品集</title>
     <link rel="icon" href="assets/brand-logo-transparent-v2.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
+    <script src="vendor/tailwindcss-3.4.17.js"></script>
+    <script src="vendor/lucide.min.js"></script>
     <link rel="stylesheet" href="assistant.css" />
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              cobalt: {
+                DEFAULT: '#3563E9',
+                soft: '#EEF3FE',
+                dark: '#4F7DF3',
+              },
+              canvas: {
+                light: '#F6F7F9',
+                dark: '#0D1017',
+              },
+              ink: {
+                main: '#18181B',
+                body: '#4B5563',
+                mute: '#6B7280',
+              }
+            },
+            fontFamily: {
+              display: ['Plus Jakarta Sans', 'Noto Sans SC', 'sans-serif'],
+              sans: ['Inter', 'Noto Sans SC', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+            }
+          }
+        }
+      };
+    </script>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: #F6F7F9;
+        color: #18181B;
+        -webkit-font-smoothing: antialiased;
+      }
+      .dark body, html.dark body {
+        background-color: #0D1017;
+        color: #F1F5F9;
+      }
+      .tabular-nums { font-variant-numeric: tabular-nums; }
+      .nav-shell {
+        transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .nav-pill-active {
+        background: rgba(255, 255, 255, 0.86);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid #E5E7EB;
+        border-radius: 9999px;
+        box-shadow: 0 8px 28px -8px rgba(24, 24, 27, 0.09);
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+      .dark .nav-pill-active {
+        background: rgba(20, 25, 35, 0.86);
+        border-color: #262E3D;
+        box-shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.5);
+      }
+      .reveal {
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity 0.55s ease, transform 0.55s ease;
+      }
+      .reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      @keyframes heroFloat {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-6px); }
+      }
+      .hero-float {
+        animation: heroFloat 4.6s ease-in-out infinite;
+        will-change: transform;
+      }
+      button:focus-visible, a:focus-visible {
+        outline: 2px solid #3563E9;
+        outline-offset: 2px;
+      }
+      .toast-pill {
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%) translateY(14px);
+        z-index: 90;
+        padding: 9px 18px;
+        border-radius: 9999px;
+        background: #18181B;
+        color: #ffffff;
+        font-size: 12.5px;
+        font-weight: 600;
+        box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.35);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+      .toast-pill.is-visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    </style>
   </head>
-  <body class="portfolio-page">
-    <div class="page-noise" aria-hidden="true"></div>
-    <header class="site-header" id="siteHeader">
-      <div class="header-inner glass-panel">
-        <a class="brand" href="index.html">
-          <img class="brand-logo" src="assets/brand-logo-transparent-v2.png" alt="" />
-          <span class="brand-copy"><strong>陈少英</strong><small>AI 产品经理</small></span>
-        </a>
-        <button class="menu-toggle" type="button" aria-label="打开导航" aria-expanded="false">
-          <span></span><span></span>
-        </button>
-        <nav class="site-nav" aria-label="主导航">
-          <a href="#home" class="active">首页</a>
-          <a href="#projects">项目</a>
-          <a href="#strengths">优势</a>
-          <a href="#contact">联系</a>
-        </nav>
-        <a class="header-cta" href="#contact">联系我 <i data-lucide="arrow-right"></i></a>
+  <body class="min-h-screen transition-colors duration-200">
+
+    <!-- 顶部导航栏：滚动前全宽贴顶无框 -> 滚动后居中悬浮毛玻璃胶囊 -->
+    <header id="navWrapper" class="sticky top-0 z-40 transition-all duration-300 pt-0">
+      <div class="max-w-[1192px] mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div id="navPill" class="nav-shell flex-1 flex items-center justify-between h-11">
+          <a href="#home" class="flex items-center gap-2.5 text-[14px] font-bold tracking-tight text-[#18181B] dark:text-white hover:text-[#3563E9] transition-colors">
+            <img src="assets/brand-logo-transparent-v2.png" alt="陈少英" class="w-6 h-6 rounded-md object-contain" />
+            <span>陈少英｜AI 产品经理</span>
+          </a>
+
+          <nav class="hidden sm:flex items-center gap-7 text-[13.5px] font-medium text-[#4B5563] dark:text-slate-300" aria-label="主导航">
+            <a href="#home" class="nav-link hover:text-[#18181B] dark:hover:text-white transition-colors">首页</a>
+            <a href="#strengths" class="nav-link hover:text-[#18181B] dark:hover:text-white transition-colors">优势</a>
+            <a href="#projects" class="nav-link hover:text-[#18181B] dark:hover:text-white transition-colors">项目</a>
+            <a href="#contact" class="nav-link hover:text-[#18181B] dark:hover:text-white transition-colors">联系</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="#contact" class="hidden sm:inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-[#18181B] dark:bg-white text-white dark:text-[#18181B] hover:bg-[#3563E9] dark:hover:bg-[#60A5FA] text-[12px] font-semibold transition-colors">
+            <span>联系我</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </a>
+          <button id="themeToggleBtn" type="button" aria-label="切换明暗模式" class="p-2 text-[#4B5563] dark:text-slate-300 hover:text-[#3563E9] transition-colors shrink-0">
+            <i data-lucide="sun" id="themeIconSun" class="w-[17px] h-[17px]"></i>
+            <i data-lucide="moon" id="themeIconMoon" class="w-[17px] h-[17px] hidden"></i>
+          </button>
+        </div>
       </div>
     </header>
 
-    <main>
-      <section class="hero section" id="home" data-section>
-        <div class="hero-ambient" aria-hidden="true"></div>
-        <div class="container hero-grid">
-          <div class="hero-copy reveal">
-            <div class="hero-kicker" aria-label="双轨身份">
-              <span class="kicker-dot" aria-hidden="true"></span>
-              <span class="kicker-item accent">AI Product Manager</span>
-              <span class="kicker-divider" aria-hidden="true"></span>
-              <span class="kicker-item">AI UX Designer</span>
+    <main class="max-w-[1192px] mx-auto px-5 sm:px-6 pb-20">
+
+      <!-- HERO 首屏 -->
+      <section id="home" class="min-h-[min(calc(100vh-64px),760px)] flex flex-col justify-between pt-4 sm:pt-6 pb-8">
+        <div class="my-auto space-y-6">
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center gap-2 text-[13px] font-medium text-[#6B7280] dark:text-slate-400">
+              <span>陈少英｜AI 产品经理 · AI UX Designer</span>
+              <span class="opacity-40">/</span>
+              <span class="font-mono text-[12px] text-[#3563E9] dark:text-[#60A5FA]">Agent Harness · Context Engineering · Eval 评测闭环</span>
             </div>
-            <h1>模型是概率的，业务是严肃的。<br /><span class="hero-title-nowrap">搭建【可控·可信·可评测】的 <span>AI 产品 Harness</span></span></h1>
-            <p class="hero-role">陈少英｜AI 产品经理</p>
-            <p class="hero-domain">Agent Harness · Context Engineering · Eval 评测闭环</p>
-            <div class="hero-line"></div>
-            <p class="hero-description">7 年 B 端系统与体验底座，近 3 年深耕企业 AI 应用。深谙“Agent = Model + Harness”工程范式与“确定性规则+概率模型”混合架构，擅长将模糊、复杂的严肃业务与高危运维流程，构筑为高可信、带安全护栏、可自动化评测交付的产品闭环。</p>
-            <div class="hero-actions">
-              <a class="button button-primary" href="#projects">查看精选项目 <i data-lucide="arrow-right"></i></a>
-              <a class="button button-secondary" href="assets/resume-chen-shaoying-ai-pm.pdf" download>下载简历 <i data-lucide="download"></i></a>
-            </div>
-            <p class="availability"><span></span>正在寻找 AI 产品经理机会</p>
+            <h1 class="font-display text-[36px] sm:text-[50px] lg:text-[58px] font-extrabold tracking-[-0.03em] leading-[1.12] text-[#18181B] dark:text-white">
+              模型是概率的，业务是严肃的。<br />
+              搭建【可控·可信·可评测】的 <span class="text-[#3563E9] dark:text-[#60A5FA]">AI 产品 Harness</span>
+            </h1>
           </div>
 
-          <div class="hero-visual reveal" aria-label="企业 AI 工作流视觉图">
-            <div class="hero-image-wrap glass-panel">
-              <img src="assets/hero-workflow.png" alt="陈少英与企业 AI 工作流视觉" />
-              <div class="workflow-node node-task">业务意图解析</div>
-              <div class="workflow-node node-knowledge">Context 上下文治理</div>
-              <div class="workflow-node node-permission">Harness 确定性护栏</div>
-              <div class="workflow-node node-delivery">HITL 授权与评测</div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-end">
+            <div class="lg:col-span-5 space-y-5">
+              <div class="space-y-3">
+                <p class="text-[14px] text-[#4B5563] dark:text-slate-300 leading-[1.75] max-w-[430px]">
+                  7 年 B 端系统与体验底座，近 3 年深耕企业 AI 应用。深谙“Agent = Model + Harness”工程范式与“确定性规则+概率模型”混合架构，擅长将模糊、复杂的严肃业务与高危运维流程，构筑为高可信、带安全护栏、可自动化评测交付的产品闭环。
+                </p>
+                <div class="flex flex-wrap items-center gap-4 pt-1">
+                  <a href="#projects" class="h-10 px-4 rounded-xl bg-[#3563E9] hover:bg-[#2952CC] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 shadow-[0_8px_20px_-6px_rgba(53,99,233,0.45)] transition-all">
+                    <span>查看精选项目</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </a>
+                  <a href="assets/resume-chen-shaoying-ai-pm.pdf" download class="h-10 px-4 rounded-xl bg-white dark:bg-[#141923] border border-[#E5E7EB] dark:border-slate-700 hover:border-[#3563E9] text-[#18181B] dark:text-white text-[13px] font-semibold inline-flex items-center gap-1.5 transition-all">
+                    <span>下载简历</span>
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  </a>
+                </div>
+                <div class="inline-flex items-center gap-2 text-[12px] font-medium text-[#059669] dark:text-emerald-400 pt-0.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span>正在寻找 AI 产品经理机会 · 深圳南山</span>
+                </div>
+              </div>
+
+              <!-- 3 张垂直堆叠核心项目快览卡 -->
+              <div class="space-y-2.5 pt-1 max-w-[430px]">
+                <a href="#project-lenovo" class="group w-full text-left bg-white dark:bg-[#141923]/90 hover:bg-[#FFFFFF] dark:hover:bg-[#1A2130] border border-[#E5E7EB] dark:border-slate-800 hover:border-[#3563E9] dark:hover:border-[#4F7DF3] rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-[0_1px_2px_rgba(24,24,27,0.03)] hover:shadow-[0_8px_20px_-6px_rgba(53,99,233,0.18)] hover:-translate-y-0.5 transition-all duration-200">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <span class="w-9 h-9 rounded-xl bg-[#EEF3FE] dark:bg-blue-950/80 text-[#3563E9] dark:text-blue-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
+                      <i data-lucide="cpu" class="w-[18px] h-[18px]"></i>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-[13.5px] font-bold text-[#18181B] dark:text-white group-hover:text-[#3563E9] dark:group-hover:text-blue-400 leading-snug transition-colors">260+ 企业 · 100 万+ 终端</div>
+                      <div class="text-[11.5px] text-[#6B7280] dark:text-slate-400 truncate mt-0.5">联想运维 Agent 工作流，高危 100% 确定性拦截</div>
+                    </div>
+                  </div>
+                  <i data-lucide="arrow-right" class="w-4 h-4 text-[#D1D5DB] dark:text-slate-600 group-hover:text-[#3563E9] dark:group-hover:text-blue-400 group-hover:translate-x-1 transition-all duration-200 shrink-0"></i>
+                </a>
+
+                <a href="#project-star" class="group w-full text-left bg-white dark:bg-[#141923]/90 hover:bg-[#FFFFFF] dark:hover:bg-[#1A2130] border border-[#E5E7EB] dark:border-slate-800 hover:border-teal-500 dark:hover:border-teal-400 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-[0_1px_2px_rgba(24,24,27,0.03)] hover:shadow-[0_8px_20px_-6px_rgba(8,182,196,0.18)] hover:-translate-y-0.5 transition-all duration-200">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <span class="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-950/80 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
+                      <i data-lucide="book-open-check" class="w-[18px] h-[18px]"></i>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-[13.5px] font-bold text-[#18181B] dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 leading-snug transition-colors">STAR 企业知识资产与可信 RAG</div>
+                      <div class="text-[11.5px] text-[#6B7280] dark:text-slate-400 truncate mt-0.5">H2/H3 语义分块 + 时效强过滤 + 200+ Golden Dataset</div>
+                    </div>
+                  </div>
+                  <i data-lucide="arrow-right" class="w-4 h-4 text-[#D1D5DB] dark:text-slate-600 group-hover:text-teal-600 dark:group-hover:text-teal-400 group-hover:translate-x-1 transition-all duration-200 shrink-0"></i>
+                </a>
+
+                <a href="#project-kop" class="group w-full text-left bg-white dark:bg-[#141923]/90 hover:bg-[#FFFFFF] dark:hover:bg-[#1A2130] border border-[#E5E7EB] dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-400 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-[0_1px_2px_rgba(24,24,27,0.03)] hover:shadow-[0_8px_20px_-6px_rgba(99,102,241,0.18)] hover:-translate-y-0.5 transition-all duration-200">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <span class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
+                      <i data-lucide="trending-up" class="w-[18px] h-[18px]"></i>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-[13.5px] font-bold text-[#18181B] dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 leading-snug transition-colors">日流水 $5,000 → 峰值 $50,000（10×）</div>
+                      <div class="text-[11.5px] text-[#6B7280] dark:text-slate-400 truncate mt-0.5">KOP Global D2C — 海外支付中台 × 低代码建站器</div>
+                    </div>
+                  </div>
+                  <i data-lucide="arrow-right" class="w-4 h-4 text-[#D1D5DB] dark:text-slate-600 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-1 transition-all duration-200 shrink-0"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- 右侧：透明底动态插画 -->
+            <div class="lg:col-span-7 flex items-end justify-center lg:justify-end">
+              <img src="assets/hero-illustration.png" alt="陈少英 AI 产品工作流插画" class="w-full max-w-[600px] lg:max-w-[660px] object-contain hero-float select-none pointer-events-none" />
             </div>
           </div>
-        </div>
-        <div class="container proof-strip reveal" id="proof-strip" aria-label="关键经历数据">
-          <div><strong>7 年</strong><span>B 端系统与体验</span></div>
-          <div><strong>近 3 年</strong><span>企业 AI 产品</span></div>
-          <div><strong>260+</strong><span>企业客户覆盖</span></div>
-          <div><strong>100 万+</strong><span>终端纳管规模</span></div>
         </div>
       </section>
 
-      <section class="projects section" id="projects" data-section>
-        <div class="container">
-          <div class="section-heading section-heading-row reveal">
-            <div>
-              <h2>精选项目</h2>
-              <p>不只展示界面，更说明架构思考、关键决策、AI 与规则的边界分工，以及如何建立 Eval 验收闭环。</p>
+      <!-- 00 核心优势与工程思维 -->
+      <section id="strengths" class="scroll-mt-24 pt-6 space-y-10 reveal">
+        <div class="flex justify-center -mb-4">
+          <a href="#projects" class="text-[12.5px] text-[#6B7280] dark:text-slate-400 hover:text-[#3563E9] border-b border-dashed border-[#CBD5E1] dark:border-slate-700 hover:border-[#3563E9] pb-0.5 transition-colors">
+            跳过能力拆解？直接看精选项目 ↴
+          </a>
+        </div>
+
+        <div class="bg-white dark:bg-[#141923] border border-[#E5E7EB] dark:border-slate-800 rounded-[22px] p-6 sm:p-9 space-y-7">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 text-[13px]">
+              <span class="font-mono font-bold text-[#3563E9]">00</span>
+              <span class="font-medium text-[#4B5563] dark:text-slate-300">工程化 AI 产品能力</span>
+            </div>
+            <a href="assets/resume-chen-shaoying-ai-pm.pdf" download class="text-[12.5px] font-medium text-[#4B5563] dark:text-slate-300 hover:text-[#3563E9] inline-flex items-center gap-1 transition-colors">
+              <i data-lucide="arrow-down-to-line" class="w-3.5 h-3.5"></i>
+              <span>下载简历</span>
+            </a>
+          </div>
+
+          <div class="space-y-2">
+            <h2 class="font-display text-[24px] sm:text-[28px] font-extrabold tracking-tight text-[#18181B] dark:text-white leading-snug">
+              我擅长什么，如何用<span class="text-[#3563E9]">工程化思维</span>驾驭 AI。
+            </h2>
+            <p class="text-[14px] text-[#4B5563] dark:text-slate-300 leading-relaxed max-w-3xl">
+              在概率模型与企业严肃业务之间，构建确定、可控、可验收的 AI 工程控制平面。
+            </p>
+          </div>
+
+          <!-- 4 项核心数据条 -->
+          <div class="pb-6 border-b border-[#EAECEF] dark:border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="p-3.5 rounded-xl bg-[#F6F7F9] dark:bg-slate-900/70 border border-[#EAECEF] dark:border-slate-800">
+              <div class="font-display text-[22px] font-extrabold text-[#3563E9] tabular-nums">7 年</div>
+              <div class="text-[12px] text-[#6B7280] dark:text-slate-400 mt-0.5">B 端系统与体验</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#F6F7F9] dark:bg-slate-900/70 border border-[#EAECEF] dark:border-slate-800">
+              <div class="font-display text-[22px] font-extrabold text-[#3563E9] tabular-nums">近 3 年</div>
+              <div class="text-[12px] text-[#6B7280] dark:text-slate-400 mt-0.5">企业 AI 产品</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#F6F7F9] dark:bg-slate-900/70 border border-[#EAECEF] dark:border-slate-800">
+              <div class="font-display text-[22px] font-extrabold text-[#3563E9] tabular-nums">260+</div>
+              <div class="text-[12px] text-[#6B7280] dark:text-slate-400 mt-0.5">企业客户覆盖</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#F6F7F9] dark:bg-slate-900/70 border border-[#EAECEF] dark:border-slate-800">
+              <div class="font-display text-[22px] font-extrabold text-[#3563E9] tabular-nums">100 万+</div>
+              <div class="text-[12px] text-[#6B7280] dark:text-slate-400 mt-0.5">终端纳管规模</div>
             </div>
           </div>
 
-          <article class="project-card project-card-lead glass-panel reveal" id="project-lenovo">
-            <div class="project-copy">
-              <div class="project-number">01</div>
-              <p class="project-type">公司项目 · 终端运维 Agent 与 Harness 架构</p>
-              <h3>联想设备管理平台<br />企业终端运维 Agent 智能工作流</h3>
-              <p>在纳管 100 万+ 终端的成熟 B 端平台中引入对话式 Agent。遵循“凡能用确定性代码约束绝不交由概率模型自由发挥”原则，首创“AI 意图编排 + 平台确定性鉴权拦截 + HITL 用户最终确认”三方责任模型，将复杂跨模块操作由 7 步缩短至 2 步。</p>
-              <ul>
-                <li><strong>风险分级路由与 Approval Token</strong>：只读查询走轻量 Tool Calling；关机等高危操作后端强校验一次性审批 Token，杜绝诱导绕过</li>
-                <li><strong>9 大功能架构重构 (Workflow vs Agent)</strong>：破除泛 Agent 化，将 80% 业务降级为确定性工作流，Token 节省 70%，延迟从 3.5s 压进 0.9s</li>
-                <li><strong>全生命周期评测即 PRD</strong>：搭建覆盖正常、多轮指代、参数残缺与越权的百条级 Eval Pack，高危未授权 100% 确定性拦截</li>
+          <!-- 4 栏能力网格 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-1">
+            <article id="strength-harness" class="space-y-2.5 flex flex-col">
+              <div class="w-9 h-9 rounded-xl bg-[#EEF3FE] dark:bg-blue-950/70 text-[#3563E9] flex items-center justify-center shrink-0">
+                <i data-lucide="shield-alert" class="w-[18px] h-[18px]"></i>
+              </div>
+              <h3 class="text-[14px] font-bold text-[#18181B] dark:text-white leading-snug">复杂业务 Agent Harness 与安全护栏</h3>
+              <p class="text-[12.5px] text-[#4B5563] dark:text-slate-300 leading-[1.6]">
+                基于 <strong>Agent = Model + Harness</strong> 范式，系统级收敛幻觉与越权风险。
+              </p>
+              <ul class="space-y-1.5 text-[12px] text-[#6B7280] dark:text-slate-400 leading-[1.55] pt-0.5">
+                <li class="flex items-start gap-1.5"><span class="text-[#3563E9] mt-0.5 shrink-0">•</span><span><strong class="text-[#18181B] dark:text-slate-200 font-semibold">权责分层：</strong>AI 意图编排 + 平台确定性鉴权 + HITL 确认</span></li>
+                <li class="flex items-start gap-1.5"><span class="text-[#3563E9] mt-0.5 shrink-0">•</span><span><strong class="text-[#18181B] dark:text-slate-200 font-semibold">执行收敛：</strong>区分读写半径，前置状态探针与 Schema 校验</span></li>
+                <li class="flex items-start gap-1.5"><span class="text-[#3563E9] mt-0.5 shrink-0">•</span><span><strong class="text-[#18181B] dark:text-slate-200 font-semibold">异常兜底：</strong>高危写操作两级拦截，支持降级恢复与离线自愈</span></li>
               </ul>
-              <div class="project-result">
-                <strong>260+ 家企业 · 100万+ 终端 · 联想云底座</strong>
-                <span>高危未授权操作 100% 确定性拦截 ｜ 关键高频路径缩短 70% ｜ 查询延迟 0.9s</span>
+            </article>
+
+            <article id="strength-rag" class="space-y-2.5 flex flex-col">
+              <div class="w-9 h-9 rounded-xl bg-[#EEF3FE] dark:bg-blue-950/70 text-[#3563E9] flex items-center justify-center shrink-0">
+                <i data-lucide="file-check" class="w-[18px] h-[18px]"></i>
               </div>
-              <div class="project-links-row" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-                <a class="text-button" href="project-lenovo.html">查看完整项目详情（0-1 生产 PRD · 架构重构路线 · Eval Pack） <i data-lucide="arrow-up-right"></i></a>
-                <a class="text-button" href="project-lenovo.html#arch-decision-tree" style="color: #6366f1; border-color: rgba(99, 102, 241, 0.35);">
-                  架构选型决策树 (Workflow vs Agent) <i data-lucide="git-fork"></i>
-                </a>
-                <a class="button-proto" href="lenovo-agent-prototype.html" target="_blank">
-                  体验高保真原型 <i data-lucide="sparkles"></i>
-                </a>
+              <h3 class="text-[14px] font-bold text-[#18181B] dark:text-white leading-snug">企业级 RAG 与 Context Engineering</h3>
+              <p class="text-[12.5px] text-[#4B5563] dark:text-slate-300 leading-[1.6]">
+                从知识资产视角治理上下文腐化，减少过期与无据回答。
+              </p>
+              <ul class="space-y-1.5 text-[12px] text-[#6B7280] dark:text-slate-400 leading-[1.55] pt-0.5">
+                <li class="flex items-start gap-1.5"><span class="text-[#3563E9] mt-0.5 shrink-0">•</span><span><strong class="text-[#18181B] dark:text-slate-200 font-semibold">语义切分：</strong>H2/H3 业务结构分块 + 生效时间元数据强过滤</span></li>
+                <li class="flex items-start gap-1.5"><span class="text-[#3563E9] mt-0.5 shrink-0">•</span><span><strong class="text-[#18181B] dark:text-slate-200 font-semibold">三层防线：</strong>强制引用依据 + 原文锚定跳转 + 代码级明确拒答</span></li>
+                <li class="flex items-start gap-1.5"><span class="text-[#3563E9] mt-0.5 shrink-0">•</span><span><strong class="text-[#18181B] dark:text-slate-200 font-semibold">持续治理：</strong>沉淀 Badcase 线上回流与知识库更新闭环</span></li>
+              </ul>
+            </article>
+
+            <article id="strength-eval" class="space-y-2.5 flex flex-col">
+              <div class="w-9 h-9 rounded-xl bg-[#EEF3FE] dark:bg-blue-950/70 text-[#3563E9] flex items-center justify-center shrink-0">
+                <i data-lucide="gauge" class="w-[18px] h-[18px]"></i>
               </div>
+              <h3 class="text-[14px] font-bold text-[#18181B] dark:text-white leading-snug">0-1 原型交付与 Eval Harness 评测体系</h3>
+              <p class="text-[12.5px] text-[#4B5563] dark:text-slate-300 leading-[1.6]">
+                坚持「评测即 PRD」，用客观指标驱动迭代与上线验收。
+              </p>
+              <ul class="space-y-1.5 text-[12px] text-[#6B7280] dark:text-slate-400 leading-[1.55] pt-0.5">
+                <li class="flex items-start gap-1.5"><span class="text-[#3563E9] mt-0.5 shrink-0">•</span><span><strong class="text-[#18181B] dark:text-slate-200 font-semibold">黄金测试集：</strong>覆盖正常指令、残缺参数、时效冲突与越权诱导</span></li>
+                <li class="flex items-start gap-1.5"><span class="text-[#3563E9] mt-0.5 shrink-0">•</span><span><strong class="text-[#18181B] dark:text-slate-200 font-semibold">核心指标：</strong>锚定召回率 Recall@K、忠实度与拒答准确率</span></li>
+                <li class="flex items-start gap-1.5"><span class="text-[#3563E9] mt-0.5 shrink-0">•</span><span><strong class="text-[#18181B] dark:text-slate-200 font-semibold">回归机制：</strong>建立上线前自动化评测门禁，防止改坏存量能力</span></li>
+              </ul>
+            </article>
+
+            <article id="strength-hybrid" class="space-y-2.5 flex flex-col">
+              <div class="w-9 h-9 rounded-xl bg-[#EEF3FE] dark:bg-blue-950/70 text-[#3563E9] flex items-center justify-center shrink-0">
+                <i data-lucide="layers" class="w-[18px] h-[18px]"></i>
+              </div>
+              <h3 class="text-[14px] font-bold text-[#18181B] dark:text-white leading-snug">7 年 B 端系统底座 × 混合架构设计</h3>
+              <p class="text-[12.5px] text-[#4B5563] dark:text-slate-300 leading-[1.6]">
+                融合多租户权限理解与全栈原型能力，让 AI 不确定性可控。
+              </p>
+              <ul class="space-y-1.5 text-[12px] text-[#6B7280] dark:text-slate-400 leading-[1.55] pt-0.5">
+                <li class="flex items-start gap-1.5"><span class="text-[#3563E9] mt-0.5 shrink-0">•</span><span><strong class="text-[#18181B] dark:text-slate-200 font-semibold">混合分工：</strong>确定性规则引擎与概率大模型协同路由</span></li>
+                <li class="flex items-start gap-1.5"><span class="text-[#3563E9] mt-0.5 shrink-0">•</span><span><strong class="text-[#18181B] dark:text-slate-200 font-semibold">成本权衡：</strong>按任务复杂度进行大小模型分级调度</span></li>
+                <li class="flex items-start gap-1.5"><span class="text-[#3563E9] mt-0.5 shrink-0">•</span><span><strong class="text-[#18181B] dark:text-slate-200 font-semibold">交互兜底：</strong>React/Vite 原型直出，确保结果可核验、可解释</span></li>
+              </ul>
+            </article>
+          </div>
+
+          <!-- Harness 控制链路条 -->
+          <div class="pt-5 border-t border-[#EAECEF] dark:border-slate-800 flex flex-wrap items-center gap-2 text-[12px]">
+            <span class="font-mono text-[11px] font-semibold text-[#6B7280] mr-1">HARNESS PIPELINE</span>
+            <span class="px-2.5 py-1 rounded-full bg-[#EEF3FE] dark:bg-blue-950/80 text-[#3563E9] dark:text-blue-400 font-medium">意图路由</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#9CA3AF]"></i>
+            <span class="px-2.5 py-1 rounded-full bg-[#EEF3FE] dark:bg-blue-950/80 text-[#3563E9] dark:text-blue-400 font-medium">状态探针</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#9CA3AF]"></i>
+            <span class="px-2.5 py-1 rounded-full bg-[#EEF3FE] dark:bg-blue-950/80 text-[#3563E9] dark:text-blue-400 font-medium">RBAC拦截</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#9CA3AF]"></i>
+            <span class="px-2.5 py-1 rounded-full bg-[#EEF3FE] dark:bg-blue-950/80 text-[#3563E9] dark:text-blue-400 font-medium">HITL确认</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#9CA3AF]"></i>
+            <span class="px-2.5 py-1 rounded-full bg-[#EEF3FE] dark:bg-blue-950/80 text-[#3563E9] dark:text-blue-400 font-medium">审计自愈</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 01 精选项目 -->
+      <section id="projects" class="scroll-mt-24 pt-24 space-y-12 reveal">
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2 text-[13px]">
+            <span class="font-mono font-bold text-[#3563E9]">01</span>
+            <span class="font-medium text-[#6B7280] dark:text-slate-400">精选项目</span>
+          </div>
+          <h2 class="font-display text-[26px] sm:text-[30px] font-extrabold tracking-tight text-[#18181B] dark:text-white">不只展示界面，更说明架构思考与 Eval 闭环</h2>
+          <p class="text-[14px] text-[#6B7280] dark:text-slate-400">关键决策、AI 与规则的边界分工，以及如何建立可量化的验收体系。</p>
+        </div>
+
+        <div class="space-y-16">
+          <!-- CASE 01：图左文右 -->
+          <article id="project-lenovo" class="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div class="lg:col-span-7">
+              <a href="project-lenovo.html" class="block w-full aspect-[4/3] rounded-[18px] bg-white dark:bg-[#141923] border border-[#E5E7EB] dark:border-slate-800 group-hover:border-[#3563E9] overflow-hidden transition-all duration-300 shadow-[0_2px_12px_rgba(24,24,27,0.03)] group-hover:shadow-[0_18px_36px_-14px_rgba(53,99,233,0.25)] group-hover:-translate-y-1">
+                <img src="assets/project-device-platform-v3.jpg" alt="联想设备管理平台界面" class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+              </a>
             </div>
-            <div class="project-media">
-              <img src="assets/project-device-platform-v3.jpg" alt="联想设备管理平台界面" />
+
+            <div class="lg:col-span-5 space-y-3.5">
+              <div class="font-mono text-[11.5px] font-semibold text-[#3563E9] tracking-wide">01 · 公司项目 · 终端运维 AGENT 与 HARNESS 架构</div>
+              <h3 class="font-display text-[21px] font-extrabold text-[#18181B] dark:text-white leading-snug">联想设备管理平台 — 企业终端运维 Agent 智能工作流</h3>
+              <p class="text-[13.5px] text-[#4B5563] dark:text-slate-300 leading-[1.72]">
+                在纳管 100 万+ 终端的成熟 B 端平台中引入对话式 Agent。遵循“凡能用确定性代码约束绝不交由概率模型自由发挥”原则，采用“AI 意图编排 + 平台确定性鉴权 + HITL 用户确认”三方责任模型，将复杂跨模块操作由 7 步缩至 2 步。
+              </p>
+              <ul class="space-y-1.5 text-[12.5px] text-[#4B5563] dark:text-slate-300 leading-[1.65]">
+                <li>• <strong>风险分级路由与 Approval Token</strong>：只读查询走轻量 Tool Calling；关机等高危操作后端强校验一次性审批 Token，防止诱导绕过</li>
+                <li>• <strong>9 大功能架构重构 (Workflow vs Agent)</strong>：破除泛 Agent 化，将 80% 业务降为确定性工作流，目标 Token 降本 ~70%、延迟由 3.5s 压进 0.9s（方案估算）</li>
+                <li>• <strong>全生命周期评测即 PRD</strong>：搭建覆盖正常、多轮指代、参数残缺与越权的百条级 Eval Pack，高危未授权操作经确定性代码拦截</li>
+              </ul>
+              <div class="p-3 rounded-xl bg-[#EEF3FE]/80 dark:bg-blue-950/40 border border-[#C7DBFF] dark:border-blue-900/60 text-[12px]">
+                <div class="font-bold text-[#18181B] dark:text-white">260+ 家企业 · 100万+ 终端 · 联想云底座</div>
+                <div class="text-[#4B5563] dark:text-slate-300 mt-0.5">高危操作确定性拦截（机制设计） ｜ 高频路径 7 步→2 步（-70%） ｜ 查询延迟目标 0.9s</div>
+              </div>
+              <div class="pt-1 flex flex-wrap items-center gap-3">
+                <a href="project-lenovo.html" class="text-[13px] font-semibold text-[#3563E9] hover:underline inline-flex items-center gap-1">查看完整项目详情（0-1 生产 PRD · 架构重构路线 · Eval Pack） ↗</a>
+                <a href="project-lenovo.html#arch-decision-tree" class="text-[12.5px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1">架构选型决策树 ↗</a>
+                <a href="lenovo-agent-prototype.html" target="_blank" rel="noopener noreferrer" class="text-[12.5px] font-semibold px-3.5 py-1.5 rounded-lg bg-[#3563E9] text-white hover:bg-[#2952CC] shadow-sm transition-colors inline-flex items-center gap-1.5">
+                  <span>体验高保真原型</span>
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
             </div>
           </article>
 
-          <div class="project-grid">
-            <article class="project-card glass-panel reveal" id="project-star">
-              <div class="project-media">
-                <img src="assets/project-rag-assistant-v3.jpg" alt="企业知识库 AI 助手界面" />
+          <!-- CASE 02：文左图右（Z 字形交替） -->
+          <article id="project-star" class="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div class="lg:col-span-5 order-2 lg:order-1 space-y-3.5">
+              <div class="font-mono text-[11.5px] font-semibold text-teal-600 dark:text-teal-400 tracking-wide">02 · 公司项目 · 企业知识库与可信问答</div>
+              <h3 class="font-display text-[21px] font-extrabold text-[#18181B] dark:text-white leading-snug">STAR 企业智能知识资产治理与问答平台（LLM + RAG）</h3>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-1 rounded-full bg-[#EAECEF] dark:bg-slate-800 text-[#4B5563] dark:text-slate-300 text-[11.5px] font-medium">Context Engineering</span>
+                <span class="px-2.5 py-1 rounded-full bg-[#EAECEF] dark:bg-slate-800 text-[#4B5563] dark:text-slate-300 text-[11.5px] font-medium">时效元数据强过滤</span>
+                <span class="px-2.5 py-1 rounded-full bg-[#EAECEF] dark:bg-slate-800 text-[#4B5563] dark:text-slate-300 text-[11.5px] font-medium">防 Context Rot</span>
+                <span class="px-2.5 py-1 rounded-full bg-[#EAECEF] dark:bg-slate-800 text-[#4B5563] dark:text-slate-300 text-[11.5px] font-medium">Eval 黄金测试集</span>
               </div>
-              <div class="project-copy">
-                <div class="project-number">02</div>
-                <p class="project-type">公司项目 · 企业知识库与可信问答</p>
-                <h3>STAR 企业智能知识资产治理与问答平台（LLM + RAG）</h3>
-                <div class="project-tags">
-                  <span>Context Engineering</span>
-                  <span>时效元数据强过滤</span>
-                  <span>防 Context Rot</span>
-                  <span>Eval 黄金测试集</span>
-                </div>
-                <ul style="margin: 14px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; line-height: 1.6;">
-                  <li><strong>治理</strong>：按 H2/H3 业务语义分块，结合生效期与失效标签进行检索前强过滤，杜绝版本混淆</li>
-                  <li><strong>护栏</strong>：强制展示回答依据与原文跳转锚定，置信度不足时主动追问或明确代码级拒答</li>
-                  <li><strong>评测</strong>：构建 200+ 真实问答与越权诱导的 Golden Dataset，以 Recall@K 与忠实度建立自动化验收</li>
-                </ul>
-                <div class="project-links-row" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px;">
-                  <a class="text-button" href="project-star.html" style="margin-top: 0;">查看完整项目详情（PRD + Eval Pack） <i data-lucide="arrow-up-right"></i></a>
-                  <a class="button-proto" href="star-prototype.html" target="_blank">
-                    体验高保真原型 <i data-lucide="sparkles"></i>
-                  </a>
-                </div>
-              </div>
-            </article>
-
-            <article class="project-card glass-panel reveal" id="project-kop">
-              <div class="project-media">
-                <img src="assets/project-kop-v1.jpg" alt="KOP Global D2C 海外游戏直充支付平台与低代码建站器界面" />
-              </div>
-              <div class="project-copy">
-                <div class="project-number">03</div>
-                <p class="project-type">公司项目 · 出海支付中台与低代码 SaaS</p>
-                <h3>KOP Global D2C ｜ 海外游戏直充支付平台与低代码建站器</h3>
-                <div class="project-tags project-tags-warm">
-                  <span>B2B Fintech</span>
-                  <span>低代码建站器</span>
-                  <span>60+ 本地支付</span>
-                  <span>1:N 多国定价</span>
-                </div>
-                <ul style="margin: 14px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; line-height: 1.6;">
-                  <li><strong>架构</strong>：构建「全球定价与金融对账中台 × 零代码商城建站器」双轮闭环，覆盖 10+ 国家/地区 60+ 本地支付，助力运营 1 天上线官方直充站，绕开 30% 渠道抽成</li>
-                  <li><strong>重构</strong>：2.0 体系化重构 GMV/T+7 结算/Sandbox 隔离控制台、1:N 多国定价模板与商店 SKU 实时联动，消除多币种与税费配置误触</li>
-                  <li><strong>成果</strong>：1.4 版本真实上线后，助力游戏直充日流水由 $5,000 跃迁至峰值 $50,000（10× 增长）</li>
-                </ul>
-                <div class="project-links-row" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px;">
-                  <a class="text-button" href="project-kop.html" style="margin-top: 0;">查看完整项目详情（复盘与架构） <i data-lucide="arrow-up-right"></i></a>
-                  <a class="button-proto" href="kop-prototype.html" target="_blank">
-                    体验高保真原型 <i data-lucide="sparkles"></i>
-                  </a>
-                </div>
-              </div>
-            </article>
-
-            <article class="project-card glass-panel reveal" id="project-voysum">
-              <div class="project-media">
-                <img src="assets/project-voysum.jpg" alt="Voysum 智能转录界面" />
-              </div>
-              <div class="project-copy">
-                <div class="project-number">04</div>
-                <p class="project-type">AI工具出海 · 独立商业 SaaS</p>
-                <h3>Voysum ｜ 智能音视频转录与摘要平台</h3>
-                <div class="project-tags">
-                  <span>AI商业SaaS</span>
-                  <span>长音频分段处理</span>
-                  <span>模型降本路由</span>
-                  <span>全栈独立交付</span>
-                </div>
-                <ul style="margin: 14px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; line-height: 1.6;">
-                  <li><strong>降本</strong>：设计分级模型处理策略与长音频切片，实现复杂转录与精简摘要综合降本 45%</li>
-                  <li><strong>体验</strong>：双栏协同工作区与词级时间戳联动高亮，兼顾泛读概览与逐字精校</li>
-                  <li><strong>商业</strong>：独立打通海外支付转化与用户订阅，跑通自负盈亏商业闭环</li>
-                </ul>
-                <a class="text-button" href="https://voysum.com/" target="_blank" rel="noopener noreferrer">查看产品官网 <i data-lucide="arrow-up-right"></i></a>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="strengths section" id="strengths" data-section>
-        <div class="container">
-          <div class="section-heading section-heading-row reveal">
-            <div>
-              <h2>我擅长什么，如何用工程化思维驾驭 AI</h2>
-              <p>能力不是调参玩梗，而是在概率模型与企业严肃业务之间，构建确定、可靠的工程控制平面。</p>
-            </div>
-          </div>
-          <div class="strength-grid">
-            <article class="strength-card strength-lead glass-panel reveal" id="strength-harness">
-              <div class="strength-icon"><i data-lucide="shield-alert"></i></div>
-              <h3>复杂业务 Agent Harness 与安全护栏</h3>
-              <p>深谙 <strong>Agent = Model + Harness</strong> 工程范式。首创“AI 意图编排 + 平台确定性鉴权 + HITL 用户最终确认”三方责任模型；擅长前置状态探针、Schema 槽位校验、高危两级确认与异常降级恢复（Fallback & Recovery），从系统层根治模型幻觉与越权失控。</p>
-              <ul>
-                <li>区分只读查询与写操作，严格限制执行半径</li>
-                <li>设计参数残缺追问、同名歧义识别与离线预检自愈</li>
-                <li>沉淀高危误触 100% 确定性拦截规范</li>
+              <ul class="space-y-1.5 text-[12.5px] text-[#4B5563] dark:text-slate-300 leading-[1.65]">
+                <li>• <strong>治理</strong>：按 H2/H3 业务语义分块，结合生效期与失效标签进行检索前强过滤，减少新旧版本混淆</li>
+                <li>• <strong>护栏</strong>：强制展示回答依据与原文跳转锚定，置信度不足时主动追问或代码级明确拒答</li>
+                <li>• <strong>评测</strong>：设计 200+ 条黄金测试题，设定上线底线（召回与忠实度 ≥85%）与目标（≥90% / ≥92%）</li>
+                <li>• <strong>演进</strong>：V1.0 公开问答 → V2.0 部门与密级权限隔离 → V3.0 跨部门查数据与提工单</li>
               </ul>
-              <div class="mini-workflow">
-                <span>意图路由</span><i data-lucide="chevron-right"></i>
-                <span>状态探针</span><i data-lucide="chevron-right"></i>
-                <span>RBAC拦截</span><i data-lucide="chevron-right"></i>
-                <span>HITL确认</span><i data-lucide="chevron-right"></i>
-                <span>审计自愈</span>
+              <div class="pt-1 flex flex-wrap items-center gap-3">
+                <a href="project-star.html" class="text-[13px] font-semibold text-[#3563E9] hover:underline inline-flex items-center gap-1">查看完整项目详情（PRD + Eval Pack） ↗</a>
+                <a href="star-prototype.html" target="_blank" rel="noopener noreferrer" class="text-[12.5px] font-semibold px-3.5 py-1.5 rounded-lg bg-[#3563E9] text-white hover:bg-[#2952CC] shadow-sm transition-colors inline-flex items-center gap-1.5">
+                  <span>体验高保真原型</span>
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                </a>
               </div>
-            </article>
+            </div>
 
-            <article class="strength-card glass-panel reveal" id="strength-rag">
-              <div class="strength-icon"><i data-lucide="file-check"></i></div>
-              <h3>企业级 RAG 与 Context Engineering</h3>
-              <p>从知识资产化角度治理上下文腐化（Context Rot）。精通 H2/H3 业务语义分块与生效时间元数据强过滤，杜绝新旧版本混淆；设计“回答依据强制展示 + 原文跳转锚定 + 代码级明确拒答”三层防线，沉淀 Badcase 线上治理自愈飞轮。</p>
-            </article>
+            <div class="lg:col-span-7 order-1 lg:order-2">
+              <a href="project-star.html" class="block w-full aspect-[4/3] rounded-[18px] bg-white dark:bg-[#141923] border border-[#E5E7EB] dark:border-slate-800 group-hover:border-[#08B6C4] overflow-hidden transition-all duration-300 shadow-[0_2px_12px_rgba(24,24,27,0.03)] group-hover:shadow-[0_18px_36px_-14px_rgba(8,182,196,0.25)] group-hover:-translate-y-1">
+                <img src="assets/project-rag-assistant-v3.jpg" alt="企业知识库 AI 助手界面" class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+              </a>
+            </div>
+          </article>
 
-            <article class="strength-card glass-panel reveal" id="strength-eval">
-              <div class="strength-icon"><i data-lucide="gauge"></i></div>
-              <h3>0-1 原型交付与 Eval Harness 评测体系</h3>
-              <p>坚持“评测即 PRD”。擅长搭建百条级覆盖正常指令、参数残缺、时效冲突与越权诱导的 Golden Dataset（黄金测试集）；以检索召回率（Recall@K）、答案忠实度与拒答准确率设立客观验收硬指标，实现持续自动化回归验收。</p>
-            </article>
+          <!-- CASE 03：图左文右 -->
+          <article id="project-kop" class="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div class="lg:col-span-7">
+              <a href="project-kop.html" class="block w-full aspect-[4/3] rounded-[18px] bg-[#0B1221] border border-[#E5E7EB] dark:border-slate-800 group-hover:border-[#3563E9] overflow-hidden transition-all duration-300 shadow-[0_2px_12px_rgba(24,24,27,0.03)] group-hover:shadow-[0_18px_36px_-14px_rgba(53,99,233,0.28)] group-hover:-translate-y-1">
+                <img src="assets/project-kop-v1.jpg" alt="KOP Global D2C 海外游戏直充支付平台与低代码建站器界面" class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+              </a>
+            </div>
 
-            <article class="strength-card glass-panel reveal" id="strength-hybrid">
-              <div class="strength-icon"><i data-lucide="layers"></i></div>
-              <h3>7年 B 端严谨系统底座 × 混合架构设计</h3>
-              <p>深刻理解多租户、复杂权限与业务链路。擅长“确定性规则引擎 + 概率大模型”混合分工与大小模型分级路由；兼备 React/Vite 原型代码交付与 UX 可用性工程能力，让 AI 不确定性在人机交互中可感知、可核验、可解释。</p>
-            </article>
+            <div class="lg:col-span-5 space-y-3.5">
+              <div class="font-mono text-[11.5px] font-semibold text-indigo-600 dark:text-indigo-400 tracking-wide">03 · 公司项目 · 出海支付中台与低代码 SAAS</div>
+              <h3 class="font-display text-[21px] font-extrabold text-[#18181B] dark:text-white leading-snug">KOP Global D2C ｜ 海外游戏直充支付平台与低代码建站器</h3>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-1 rounded-full bg-[#EAECEF] dark:bg-slate-800 text-[#4B5563] dark:text-slate-300 text-[11.5px] font-medium">B2B Fintech</span>
+                <span class="px-2.5 py-1 rounded-full bg-[#EAECEF] dark:bg-slate-800 text-[#4B5563] dark:text-slate-300 text-[11.5px] font-medium">低代码建站器</span>
+                <span class="px-2.5 py-1 rounded-full bg-[#EAECEF] dark:bg-slate-800 text-[#4B5563] dark:text-slate-300 text-[11.5px] font-medium">60+ 本地支付</span>
+                <span class="px-2.5 py-1 rounded-full bg-[#EAECEF] dark:bg-slate-800 text-[#4B5563] dark:text-slate-300 text-[11.5px] font-medium">1:N 多国定价</span>
+              </div>
+              <ul class="space-y-1.5 text-[12.5px] text-[#4B5563] dark:text-slate-300 leading-[1.65]">
+                <li>• <strong>架构</strong>：构建「全球定价与金融对账中台 × 零代码商城建站器」双轮闭环，覆盖 10+ 国家/地区 60+ 本地支付，助力运营 1 天上线官方直充站，绕开 30% 渠道抽成</li>
+                <li>• <strong>重构</strong>：2.0 体系化重构 GMV/T+7 结算/Sandbox 隔离控制台、1:N 多国定价模板与商店 SKU 实时联动，降低多币种与税费配置误触</li>
+                <li>• <strong>成果</strong>：1.4 版本配合本地支付接入上线后，平台日流水由 $5,000 升至峰值 $50,000（10×，非单变量归因）</li>
+              </ul>
+              <div class="pt-1 flex flex-wrap items-center gap-3">
+                <a href="project-kop.html" class="text-[13px] font-semibold text-[#3563E9] hover:underline inline-flex items-center gap-1">查看完整项目详情（复盘与架构） ↗</a>
+                <a href="kop-prototype.html" target="_blank" rel="noopener noreferrer" class="text-[12.5px] font-semibold px-3.5 py-1.5 rounded-lg bg-[#3563E9] text-white hover:bg-[#2952CC] shadow-sm transition-colors inline-flex items-center gap-1.5">
+                  <span>体验高保真原型</span>
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- 04 独立商业 SaaS：Voysum（宽卡展示，风格对齐造物焦点卡） -->
+        <div class="pt-8 border-t border-[#E5E7EB] dark:border-slate-800 space-y-5">
+          <div class="flex items-center justify-between">
+            <span class="text-[13px] font-semibold text-[#6B7280] dark:text-slate-400">独立商业 SaaS · AI 工具出海</span>
+            <span class="text-[11.5px] font-mono text-[#9CA3AF]">04 · INDEPENDENT SAAS</span>
           </div>
+
+          <article id="project-voysum" class="bg-white dark:bg-[#141923] border border-[#E5E7EB] dark:border-slate-800 hover:border-[#3563E9] rounded-[22px] p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center transition-all duration-200">
+            <div class="lg:col-span-6 space-y-3.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-[#18181B] dark:bg-white text-white dark:text-[#18181B] font-display font-extrabold text-xs flex items-center justify-center">04</span>
+                <div>
+                  <h3 class="text-[17px] font-extrabold text-[#18181B] dark:text-white">Voysum ｜ 智能音视频转录与摘要平台</h3>
+                  <div class="text-[11.5px] font-mono text-[#6B7280]">AI工具出海 · 独立商业 SaaS</div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#EAECEF] dark:bg-slate-800 text-[#4B5563] dark:text-slate-300 text-[11px] font-medium">AI商业SaaS</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#EAECEF] dark:bg-slate-800 text-[#4B5563] dark:text-slate-300 text-[11px] font-medium">长音频分段处理</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#EAECEF] dark:bg-slate-800 text-[#4B5563] dark:text-slate-300 text-[11px] font-medium">模型降本路由</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#EAECEF] dark:bg-slate-800 text-[#4B5563] dark:text-slate-300 text-[11px] font-medium">全栈独立交付</span>
+              </div>
+
+              <ul class="space-y-1.5 text-[12.5px] text-[#4B5563] dark:text-slate-300 leading-[1.65]">
+                <li>• <strong>降本</strong>：设计分级模型处理策略与长音频切片，实现复杂转录与精简摘要综合降本 45%</li>
+                <li>• <strong>体验</strong>：双栏协同工作区与词级时间戳联动高亮，兼顾泛读概览与逐字精校</li>
+                <li>• <strong>商业</strong>：独立打通海外支付转化与用户订阅，跑通自负盈亏商业闭环</li>
+              </ul>
+
+              <div class="pt-1">
+                <a href="https://voysum.com/" target="_blank" rel="noopener noreferrer" class="text-[13px] font-semibold text-[#3563E9] hover:underline inline-flex items-center gap-1">
+                  <span>查看产品官网</span>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6">
+              <a href="https://voysum.com/" target="_blank" rel="noopener noreferrer" class="block w-full aspect-[16/10] rounded-2xl overflow-hidden border border-[#EAECEF] dark:border-slate-800 bg-[#F6F7F9] dark:bg-slate-900">
+                <img src="assets/project-voysum.jpg" alt="Voysum 智能转录界面" class="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500" />
+              </a>
+            </div>
+          </article>
         </div>
       </section>
 
-      <section class="contact section" id="contact" data-section>
-        <div class="container">
-          <div class="contact-panel glass-panel reveal" id="contact-panel">
-            <div class="contact-copy">
-              <h2>一起把复杂业务，<br />做成真正能用的 <span>AI 产品</span></h2>
-              <p>期待加入重视真实业务价值、产品落地与长期迭代的团队。</p>
-              <div class="contact-actions">
-                <a class="button button-primary" href="mailto:sharonchen787@outlook.com">联系我 <i data-lucide="arrow-right"></i></a>
-                <a class="button button-secondary" href="assets/resume-chen-shaoying-ai-pm.pdf" download>下载简历 <i data-lucide="download"></i></a>
-              </div>
+      <!-- 02 联系与页脚 -->
+      <section id="contact" class="scroll-mt-24 pt-24 reveal">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-10 items-end pb-16">
+          <div class="md:col-span-6 space-y-4">
+            <div class="flex items-center gap-2 text-[13px]">
+              <span class="font-mono font-bold text-[#3563E9]">02</span>
+              <span class="font-medium text-[#4B5563] dark:text-slate-300">联系</span>
             </div>
-            <div class="contact-visual">
-              <div class="qrcode-card">
-                <img src="assets/wechat-qrcode.jpg" alt="微信二维码：小英子 (csy1316712)" />
-                <span class="qrcode-hint">扫码添加微信</span>
-              </div>
-            </div>
-            <div class="contact-list">
-              <a href="mailto:sharonchen787@outlook.com">
-                <small>工作邮箱</small>
-                <strong>sharonchen787@outlook.com</strong>
-              </a>
-              <button type="button" data-copy="csy1316712">
-                <small>个人微信（点击复制）</small>
-                <strong>csy1316712</strong>
+            <h2 class="font-display text-[32px] sm:text-[38px] font-extrabold tracking-[-0.025em] leading-[1.15] text-[#18181B] dark:text-white">
+              一起把复杂业务，<br />做成真正能用的 <span class="text-[#3563E9]">AI 产品</span>
+            </h2>
+            <p class="text-[13.5px] text-[#6B7280] dark:text-slate-400 leading-relaxed max-w-md">
+              期待加入重视真实业务价值、产品落地与长期迭代的团队。
+            </p>
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <button type="button" data-copy="sharonchen787@outlook.com" class="copy-btn h-11 px-5 rounded-xl bg-[#18181B] dark:bg-white text-white dark:text-[#18181B] hover:bg-[#3563E9] dark:hover:bg-[#60A5FA] font-mono text-[13px] font-medium inline-flex items-center gap-2 transition-colors">
+                <span>sharonchen787@outlook.com</span>
+                <span>→</span>
               </button>
-              <div>
-                <small>工作所在地</small>
-                <strong>深圳南山</strong>
+              <a href="assets/resume-chen-shaoying-ai-pm.pdf" download class="h-11 px-5 rounded-xl bg-white dark:bg-[#141923] border border-[#E5E7EB] dark:border-slate-700 hover:border-[#3563E9] text-[#18181B] dark:text-white text-[13px] font-semibold inline-flex items-center gap-2 transition-colors">
+                <span>下载简历</span>
+                <i data-lucide="download" class="w-4 h-4"></i>
+              </a>
+            </div>
+          </div>
+
+          <div class="md:col-span-6 space-y-5">
+            <div class="flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-[#141923] border border-[#E5E7EB] dark:border-slate-800">
+              <img src="assets/wechat-qrcode.jpg" alt="微信二维码：小英子 (csy1316712)" class="w-20 h-20 rounded-xl object-cover border border-[#E5E7EB] dark:border-slate-700 shrink-0" />
+              <div class="space-y-1">
+                <div class="text-[13.5px] font-bold text-[#18181B] dark:text-white">扫码添加微信 · 预约 15 分钟作品集演示</div>
+                <div class="text-[12px] text-[#6B7280] dark:text-slate-400">微信号：<span class="font-mono text-[#18181B] dark:text-slate-200">csy1316712</span></div>
+                <div class="text-[11.5px] text-[#6B7280] dark:text-slate-400">常驻深圳南山 · 可随时沟通用人需求</div>
+              </div>
+            </div>
+
+            <div class="divide-y divide-[#E5E7EB] dark:divide-slate-800 border-t border-b border-[#E5E7EB] dark:border-slate-800 text-[13px]">
+              <button type="button" data-copy="csy1316712" class="copy-btn w-full py-3.5 flex items-center justify-between hover:text-[#3563E9] transition-colors">
+                <span class="flex items-center gap-3 text-[#6B7280] dark:text-slate-400">
+                  <span class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700 flex items-center justify-center"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></span>
+                  <span>个人微信（点击复制）</span>
+                </span>
+                <span class="flex items-center gap-2 font-mono font-medium text-[#18181B] dark:text-white">
+                  <span>csy1316712</span>
+                  <i data-lucide="copy" class="w-3.5 h-3.5 text-[#9CA3AF]"></i>
+                </span>
+              </button>
+
+              <a href="mailto:sharonchen787@outlook.com" class="w-full py-3.5 flex items-center justify-between hover:text-[#3563E9] transition-colors">
+                <span class="flex items-center gap-3 text-[#6B7280] dark:text-slate-400">
+                  <span class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700 flex items-center justify-center"><i data-lucide="mail" class="w-3.5 h-3.5"></i></span>
+                  <span>工作邮箱</span>
+                </span>
+                <span class="flex items-center gap-2 font-mono font-medium text-[#18181B] dark:text-white">
+                  <span>sharonchen787@outlook.com</span>
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-[#9CA3AF]"></i>
+                </span>
+              </a>
+
+              <div class="w-full py-3.5 flex items-center justify-between">
+                <span class="flex items-center gap-3 text-[#6B7280] dark:text-slate-400">
+                  <span class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700 flex items-center justify-center"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i></span>
+                  <span>工作所在地</span>
+                </span>
+                <span class="font-medium text-[#18181B] dark:text-white">深圳南山</span>
               </div>
             </div>
           </div>
-          <footer class="footer">
-            <span>© 2026 陈少英</span>
-            <span>AI 产品经理 · 企业 AI 应用</span>
-            <a href="#home">返回顶部 <i data-lucide="arrow-up"></i></a>
-          </footer>
         </div>
+
+        <footer class="pt-6 border-t border-[#E5E7EB] dark:border-slate-800 flex flex-wrap items-center justify-between gap-4 text-[12px] text-[#6B7280]">
+          <span class="font-mono">© 2026 陈少英 · AI 产品经理 · 企业 AI 应用</span>
+          <a href="#home" class="border-b border-dashed border-[#CBD5E1] hover:border-[#3563E9] hover:text-[#3563E9] pb-0.5 transition-colors">回到顶部 ↑</a>
+        </footer>
       </section>
     </main>
 
-    <dialog class="project-dialog" id="projectDialog">
-      <button class="dialog-close" type="button" aria-label="关闭">×</button>
-      <p class="dialog-index"></p>
-      <h3></h3>
-      <p class="dialog-summary"></p>
-      <div class="dialog-columns">
-        <div>
-          <h4>问题</h4>
-          <p data-field="problem"></p>
-        </div>
-        <div>
-          <h4>关键设计</h4>
-          <p data-field="design"></p>
-        </div>
-        <div>
-          <h4>结果</h4>
-          <p data-field="result"></p>
-        </div>
-      </div>
-    </dialog>
-    <div class="toast" role="status" aria-live="polite">已复制</div>
-    <script src="app.js"></script>
-    <script src="visual-editor.js"></script>
+    <div id="toastPill" class="toast-pill" role="status" aria-live="polite">已复制到剪贴板</div>
+
     <script src="assistant-data.js"></script>
     <script src="assistant.js"></script>
     <script>
+      // 1. 顶部滚动悬浮胶囊导航
+      const navPill = document.getElementById('navPill');
+      const navWrapper = document.getElementById('navWrapper');
+      function syncNavState() {
+        const scrolled = window.scrollY > 24;
+        if (navPill) navPill.classList.toggle('nav-pill-active', scrolled);
+        if (navWrapper) navWrapper.classList.toggle('pt-3', scrolled);
+      }
+      window.addEventListener('scroll', syncNavState, { passive: true });
+      syncNavState();
+
+      // 2. 明暗主题切换
+      const themeBtn = document.getElementById('themeToggleBtn');
+      const sunIcon = document.getElementById('themeIconSun');
+      const moonIcon = document.getElementById('themeIconMoon');
+      function applyTheme(isDark) {
+        document.documentElement.classList.toggle('dark', isDark);
+        if (sunIcon) sunIcon.classList.toggle('hidden', isDark);
+        if (moonIcon) moonIcon.classList.toggle('hidden', !isDark);
+      }
+      const savedTheme = localStorage.getItem('ai_pm_theme');
+      if (savedTheme === 'dark') applyTheme(true);
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          const nextDark = !document.documentElement.classList.contains('dark');
+          applyTheme(nextDark);
+          localStorage.setItem('ai_pm_theme', nextDark ? 'dark' : 'light');
+        });
+      }
+
+      // 3. 滚动渐显动效
+      const reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08 });
+        reveals.forEach((el) => io.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      // 4. 一键复制邮箱/微信号 + Toast
+      const toastPill = document.getElementById('toastPill');
+      let toastTimer;
+      function showToast(text) {
+        if (!toastPill) return;
+        toastPill.textContent = text;
+        toastPill.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastPill.classList.remove('is-visible'), 2200);
+      }
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const val = btn.getAttribute('data-copy');
+          if (!val) return;
+          try {
+            await navigator.clipboard.writeText(val);
+            showToast(`已复制：${val}`);
+          } catch {
+            showToast(val);
+          }
+        });
+      });
+
+      // 5. 初始化 Lucide 图标
       if (window.lucide) {
         lucide.createIcons();
       }

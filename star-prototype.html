@@ -4,11 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>STAR 企业智能知识资产治理与可信问答平台 — 高保真 UX/UI 交互原型</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="vendor/tailwindcss-3.4.17.js"></script>
+  <script src="vendor/lucide.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -354,7 +351,7 @@
         <section id="viewGuard" class="hidden flex-1 overflow-y-auto thin-scroll p-5">
           <div class="max-w-4xl mx-auto space-y-4 text-xs">
             <div>
-              <h2 class="text-base font-bold text-slate-900">防御性护栏与可信拒答体系（零幻觉企业级交互）</h2>
+              <h2 class="text-base font-bold text-slate-900">防御性护栏与可信拒答体系（低幻觉 · 可核验企业级交互）</h2>
               <p class="text-slate-500 mt-0.5">对照 Dify 召回门控（Score &lt; 0.60 物理阻断）与问题分类器（敏感/闲聊旁路拦截），将底层风控转化为低摩擦员工体验</p>
             </div>
 
@@ -376,9 +373,10 @@
                   <p class="text-slate-700 leading-relaxed">
                     检索到的 2 篇文档均仅涉及国内探亲假，未包含「欧洲外派配偶机票」条款。为避免提供错误信息，系统已停止生成。
                   </p>
-                  <div class="flex flex-wrap gap-2 pt-1">
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
                     <button id="createHrTicketBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#08B6C4] hover:bg-[#0D9488] text-white font-semibold">一键转接 HR 企微工单</button>
                     <button id="switchToQaFromGuardBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700">查看国内差旅标准</button>
+                    <span class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-dashed border-slate-300 text-slate-500 text-[11px] font-medium cursor-not-allowed" title="远期规划：打通跨部门接口后支持受控建单">V3.0 规划：对话转提工单</span>
                   </div>
                 </div>
               </div>

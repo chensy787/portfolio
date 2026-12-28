@@ -6,12 +6,9 @@
     <meta name="description" content="联想设备管理平台与 AI 助手｜企业级终端运维与智能 Agent 作品集项目详情｜陈少英 AI 产品经理" />
     <title>联想设备管理平台与 AI 助手 (智能运维 Agent) — 陈少英 AI 产品经理作品集</title>
     <link rel="icon" href="assets/brand-logo-transparent-v2.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="platform-gallery.css" />
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="vendor/lucide.min.js"></script>
     <style>
       /* Project Detail Specific Styles */
       :root {
@@ -2863,9 +2860,9 @@
               <rect x="870" y="195" width="120" height="20" rx="5" fill="rgba(88, 28, 135, 0.95)" stroke="#c084fc" stroke-width="1"/>
               <text x="930" y="209" fill="#e9d5ff" font-size="10" font-weight="700" text-anchor="middle">开放式复杂故障排障</text>
 
-              <!-- CONTAINER LEFT: 确定性工作流 (稳定、低延迟、零幻觉) -->
+              <!-- CONTAINER LEFT: 确定性工作流 (稳定、低延迟、可审计) -->
               <rect x="20" y="275" width="840" height="155" rx="14" fill="rgba(15, 23, 42, 0.6)" stroke="rgba(96, 165, 250, 0.35)" stroke-width="1.5" stroke-dasharray="4,4"/>
-              <text x="40" y="298" fill="#60a5fa" font-size="12" font-weight="800">确定性工作流 (稳定 · 低延迟 · 零幻觉)</text>
+              <text x="40" y="298" fill="#60a5fa" font-size="12" font-weight="800">确定性工作流 (稳定 · 低延迟 · 可审计)</text>
 
               <!-- Sub-card 1: 单次 RAG -->
               <rect x="35" y="315" width="185" height="95" rx="10" fill="url(#rtBlueCard)" stroke="rgba(96, 165, 250, 0.3)" stroke-width="1.2"/>
@@ -4159,6 +4156,6 @@
       }
     </script>
     <script src="platform-gallery.js"></script>
-    <script src="visual-editor.js"></script>
+    <script>if (new URLSearchParams(location.search).has('edit')) { const s = document.createElement('script'); s.src = 'visual-editor.js'; document.body.appendChild(s); }</script>
   </body>
 </html>
